@@ -35,7 +35,7 @@ Details: [technical spec](docs/spec/02-technical-spec.md). All documents: [docs/
 
 ## Quick start
 
-Requirements: Node 22, Postgres 17 (or 16 for local work).
+Requirements: Node 22 (22.12 or later, which the build tooling needs), Postgres 17 (or 16 for local work).
 
 ```bash
 npm ci
