@@ -63,7 +63,7 @@ tools/          content import: Tanzil text and cpfair rules into checksummed pa
 | Validation | zod 4                                             | env config and request bodies                           |
 | Build      | tsc (types), esbuild (api), Vite (web)            | the api bundle inlines `@arda/*`; npm packages external |
 | Logging    | pino (api), small structured logger (web)         | JSON lines; never links, codes or addresses on failures |
-| Web        | React 18, react-router 7, Vite 5, vite-plugin-pwa | offline shell; IndexedDB for packs (next)               |
+| Web        | React 18, react-router 7, Vite 8, vite-plugin-pwa | offline shell; IndexedDB for packs (next)               |
 | Tests      | Vitest (unit, jsdom), Postgres integration suites | `ARDA_TEST_DATABASE_URL`                                |
 | Edge       | Caddy 2 behind CapRover's nginx                   | same-origin proxy, CSP, HSTS, X-Real-IP                 |
 
