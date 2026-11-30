@@ -34,6 +34,19 @@ import { StudentAssignmentItem } from '@/modules/assignments/StudentAssignmentIt
 import { forgetFitsForTests, hasFit } from '@/modules/mushaf/fit';
 import { fakeApi, Providers } from './render';
 
+/** How often words were drawn: the real colouring, counted (technical spec §9). */
+const drawn = vi.hoisted(() => ({ words: 0 }));
+vi.mock('@/components/TajweedText', async (original) => {
+  const real = await original<typeof import('@/components/TajweedText')>();
+  return {
+    ...real,
+    TajweedSpans: (props: Parameters<typeof real.TajweedSpans>[0]) => {
+      drawn.words += 1;
+      return real.TajweedSpans(props);
+    },
+  };
+});
+
 const PACKS = resolve(__dirname, '../public/packs');
 const index = JSON.parse(readFileSync(resolve(PACKS, 'index.json'), 'utf8')) as PackIndex;
 const juz30 = index.packs.find((p) => p.id === 'uthmani-hafs-juz30')!;
@@ -791,6 +804,48 @@ describe('the muṣḥaf screen (S2.4)', () => {
     );
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('draws a tapped word again, not the page (technical spec §9)', async () => {
+    renderAt('/mushaf/113', loader().deps);
+    const user = userEvent.setup();
+    await screen.findByText('الفلق', { selector: '.page-sura' });
+    const onPage = document.querySelectorAll('.mushaf-page .mushaf-word').length;
+    expect(onPage).toBeGreaterThan(40);
+
+    // The tapped word is marked, and its sheet shows it once more: nothing else is drawn.
+    drawn.words = 0;
+    await user.click(wordAt('hafs:113:2:1'));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(drawn.words).toBeGreaterThan(0);
+    expect(drawn.words).toBeLessThan(8);
+
+    // Another word: the mark moves from one word to the other.
+    drawn.words = 0;
+    await user.click(wordAt('hafs:113:2:2'));
+    expect(wordAt('hafs:113:2:1')).toHaveAttribute('aria-pressed', 'false');
+    expect(wordAt('hafs:113:2:2')).toHaveAttribute('aria-pressed', 'true');
+    expect(drawn.words).toBeLessThan(8);
+  });
+
+  it('gives only the letters of a rule an element of their own (technical spec §9)', async () => {
+    renderAt('/mushaf/113', loader().deps);
+    await screen.findByText('الفلق', { selector: '.page-sura' });
+    // The first word of 113:2: its nūn of ikhfāʾ is coloured and named, and the mīm before
+    // it is plain text. The letters are the pack's; the test only asks where they sit.
+    const min = wordAt('hafs:113:2:1');
+    const nun = min.querySelector('span')!;
+    expect(min.querySelectorAll('span')).toHaveLength(1);
+    expect(nun).toHaveAttribute('data-rule', 'ghunna');
+    expect(nun).toHaveAttribute('title');
+    expect(min.firstChild?.nodeType).toBe(Node.TEXT_NODE);
+    expect(min.textContent).toBe(`${min.firstChild?.textContent}${nun.textContent}`);
+    // A word without a rule is its letters and nothing else.
+    const plain = [...document.querySelectorAll('.mushaf-page .mushaf-word')].filter(
+      (word) => word.children.length === 0
+    );
+    expect(plain.length).toBeGreaterThan(0);
+    for (const word of plain) expect(word.textContent).not.toBe('');
   });
 
   it('names the later rules too, and says when a word has none', async () => {

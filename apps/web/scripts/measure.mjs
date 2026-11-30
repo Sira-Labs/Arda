@@ -27,6 +27,14 @@ const base = process.argv[2] ?? 'http://localhost:4173';
 const CPU = 4;
 const median = (values) =>
   [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+/** Median, the value nine in ten stay under, and the slowest. */
+const spread = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  return (
+    `median ${median(values)} ms, nine in ten within ` +
+    `${sorted[Math.floor(values.length * 0.9)]} ms, slowest ${sorted.at(-1)} ms`
+  );
+};
 
 async function open(
   browser,
@@ -90,9 +98,14 @@ async function firstLoad(browser, language) {
 }
 
 /**
- * From the arrow key until the next page has been drawn: its number is on screen and two
- * frames have passed, so its lines are laid out and fitted. (The address changes and the old
- * page's words are still there for a moment: neither says the new page is drawn.)
+ * From the arrow key until the next page is painted: a frame finds its number changed, that
+ * frame is drawn, and the task queued behind it runs. (The address changes
+ * and the old page's words are still there for a moment: neither says the new page is drawn.)
+ *
+ * Until 2026-11-30 this waited for a second frame instead. Measuring a neighbour ahead
+ * (fit.ts) starts as soon as the browser is idle, which is right after the first frame, and
+ * so fell into the measured span of a new page though the page was already on screen: new
+ * pages read some 20 to 40 ms slower than they were shown.
  */
 async function pageTurns(browser, script, sura, pause) {
   const { context, page, cdp } = await open(browser, { script });
@@ -114,15 +127,17 @@ async function pageTurns(browser, script, sura, pause) {
                 document.querySelector('.mushaf-page-number')?.textContent;
               const before = number();
               const start = performance.now();
+              // Asked in a frame's own callback: when the number has changed there, this is
+              // the frame that paints the page, and the task queued now runs after its paint.
+              // Waiting for another frame would count a frame the page was already on.
               const look = () => {
-                if (number() !== before) {
-                  requestAnimationFrame(() =>
-                    requestAnimationFrame(() => resolve(performance.now() - start))
-                  );
-                } else requestAnimationFrame(look);
+                if (number() === before) return requestAnimationFrame(look);
+                const painted = new MessageChannel();
+                painted.port1.onmessage = () => resolve(performance.now() - start);
+                painted.port2.postMessage(null);
               };
               window.dispatchEvent(new KeyboardEvent('keydown', { key }));
-              look();
+              requestAnimationFrame(look);
             }),
           turn < 12 ? 'ArrowLeft' : 'ArrowRight'
         )
@@ -133,9 +148,8 @@ async function pageTurns(browser, script, sura, pause) {
   const first = turns.slice(0, 12);
   const again = turns.slice(12);
   console.log(
-    `page turn (${script}, from sūra ${sura}, every ${pause} ms): new pages median ${median(first)} ms, ` +
-      `slowest ${Math.max(...first)} ms; pages seen before median ${median(again)} ms, ` +
-      `slowest ${Math.max(...again)} ms`
+    `page turn (${script}, from sūra ${sura}, every ${pause} ms): new pages ${spread(first)}; ` +
+      `pages seen before ${spread(again)}`
   );
   await context.close();
 }

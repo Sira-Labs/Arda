@@ -315,22 +315,13 @@ export function MushafPage() {
   const word = (w: PageWord) => (
     <Word
       key={w.key}
-      tap={{
-        key: w.key,
-        word: w.word,
-        label:
-          w.place.aya === 0
-            ? m.mushaf.sura(w.place.sura)
-            : m.mushaf.word(w.place.sura, w.place.aya, w.place.n),
-        place: w.place,
-      }}
+      of={w}
       className={marked(w.place)}
       pressed={picking ? marked(w.place) === 'picked' : selected?.key === w.key}
       playing={recitedNow(w.place)}
       chosen={inChosen(w.place)}
-      onTap={(tap) => onTap(tap, indopak)}
+      onTap={onTap}
       indopak={indopak}
-      ayaEnd={w.ayaEnd}
     />
   );
   const suras = surasOn(blocks);

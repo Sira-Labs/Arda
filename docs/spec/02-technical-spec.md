@@ -338,8 +338,8 @@ catalog and the review deck's words.
 
 Spec 01 §6 asks for a muṣḥaf page turn within 100 ms from a downloaded pack. Measured with
 `apps/web/scripts/measure.mjs` (Chromium, CPU four times slower): from the arrow key until the
-next page's number is on screen and two frames have passed, twelve pages on and back again,
-median in milliseconds.
+next page's number is on screen and two frames have passed (until 2026-11-30, see below),
+twelve pages on and back again, median in milliseconds.
 
 | Build (2026-11-24) | Script  | A page not seen before | A page seen before |
 | ------------------ | ------- | ---------------------- | ------------------ |
@@ -373,12 +373,54 @@ had long been loaded. Four layouts a turn. Now:
 Checked in the browser: pages reached by turning have the same fit, to the third decimal, and
 the same pixels as pages opened directly.
 
-What is left of a turn is one render of the page's words and one layout. Making that smaller
-means drawing fewer elements per word, which touches how tajwīd colours and taps are built;
-not done here.
+When the page's fit is known, what is left of a turn is one render of the page's words and
+one layout. A page whose fit is not yet known (reached before it could be measured ahead) is
+laid out twice: once unfitted, to measure it, and once fitted.
+
+**Fewer elements, and words that are not drawn again (2026-11-30).** Two things made that
+smaller without touching what a word is, a button with its rules coloured and named:
+
+- Letters without a rule were each wrapped in an element of their own; they are plain text
+  now, inside the word's button. A page has about 30 % fewer elements (434 → 312 on the first
+  IndoPak page of juzʾ 30), and the same pixels, text and rule marks as before, checked in the
+  browser on six pages in both scripts, light and dark.
+- A word is remembered by what it is given (`Word.tsx`). Before, every word of the page was
+  drawn again whenever anything about the page changed: a tapped word, the place being saved,
+  a neighbour measured ahead, each word the reciter moves to. Now only the words whose marks
+  change are (a tap: the word and its sheet, not every word of the page).
+
+Tried and left: a word as a `span` with a button's role instead of a `button` saved about a
+tenth of the layout and would have cost what the browser gives a real button.
+
+**The measure was off for new pages.** It waited for two frames after the page's number
+changed. Measuring a neighbour ahead starts as soon as the browser is idle, right after the
+first frame, and so fell into the measured span although the page was already on screen. The
+script now stops when the frame that finds the number changed is painted. Measured that way,
+both builds, CPU four times slower, three sessions of 24 turns each from sūra 2 at reading
+pace, median and the time nine in ten turns stay within, in milliseconds:
+
+| Build (2026-11-30) | Script  | A page not seen before | A page seen before  |
+| ------------------ | ------- | ---------------------- | ------------------- |
+| before             | IndoPak | 83, nine in ten 143    | 85, nine in ten 140 |
+| before             | Madīna  | 83, nine in ten 111    | 74, nine in ten 122 |
+| now                | IndoPak | 78, nine in ten 102    | 68, nine in ten 84  |
+| now                | Madīna  | 72, nine in ten 99     | 64, nine in ten 100 |
+
+Sessions differ among themselves by about 15 ms on this machine, which is as much as the gain
+in some rows; an earlier comparison of the same builds had the same order in all four cells (medians 61 to 69 ms now, 66 to 95 ms before).
+
+Two full runs of `measure.mjs` on the build as merged (two scripts, two starting sūras,
+leafing and reading, new and seen pages: sixteen rows each) gave medians of 58 to 94 ms; nine
+in ten turns within 66 to 125 ms, in one row 137 ms; single turns up to about 180 ms. The
+slowest row is leafing through new IndoPak pages, a turn every 0.4 s, where a page is reached
+before it could be measured ahead and is laid out twice. So the median turn is under the
+target in both scripts; one turn in ten is around it or over, and a single turn can take
+nearly twice as long. The table of 2026-11-24 above is in the old measure and reads higher
+for new pages than they were shown.
 
 Tests hold the reasons, not the seconds, which flap in CI: a turn within a pack shows the
 next page in the same turn of the event loop, never "loading", and downloads and checks
-nothing again (`apps/web/tests/mushaf.test.tsx`); a page is measured once, reused from
+nothing again, a tap draws the tapped word and not the page, and only the letters of a rule
+have an element of their own (`apps/web/tests/mushaf.test.tsx`); a page is measured once, reused from
 memory, and measured again after a font load (`apps/web/tests/fit.test.tsx`); the copy
 measured ahead is hidden, marked `aria-hidden`, and gone once measured.
