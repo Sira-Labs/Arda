@@ -407,8 +407,7 @@ pace, median and the time nine in ten turns stay within, in milliseconds:
 | now                | Madīna  | 72, nine in ten 99     | 64, nine in ten 100 |
 
 Sessions differ among themselves by about 15 ms on this machine, which is as much as the gain
-in some rows; an earlier comparison of the same builds had the same order in seven of eight
-cells (medians 61 to 69 ms now, 66 to 95 ms before).
+in some rows; an earlier comparison of the same builds had the same order in all four cells (medians 61 to 69 ms now, 66 to 95 ms before).
 
 Two full runs of `measure.mjs` on the build as merged (two scripts, two starting sūras,
 leafing and reading, new and seen pages: sixteen rows each) gave medians of 58 to 94 ms; nine
