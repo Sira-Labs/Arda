@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { useI18n } from '@/i18n/I18nProvider';
 import { ruleName, type Segment } from '@/tajweed/rules';
 
@@ -58,7 +59,9 @@ export function TajweedSpans({ segments }: { segments: readonly Segment[] }) {
             {segment.text}
           </span>
         ) : (
-          <span key={index}>{segment.text}</span>
+          // Letters without a rule need no element of their own: a muṣḥaf page has
+          // hundreds of them (technical spec §9), and plain text joins the same.
+          <Fragment key={index}>{segment.text}</Fragment>
         )
       )}
     </>

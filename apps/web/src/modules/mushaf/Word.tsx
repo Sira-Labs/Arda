@@ -1,5 +1,7 @@
+import { memo, useMemo } from 'react';
 import { TajweedSpans } from '@/components/TajweedText';
-import type { Place } from './pageModel';
+import { useI18n } from '@/i18n/I18nProvider';
+import type { PageWord, Place } from './pageModel';
 import { wordSegments, type MushafWord } from './words';
 
 export interface WordTap {
@@ -18,34 +20,48 @@ const shownAfter = (after: string) => after.replace(/\u202E/g, '');
 /**
  * One word: a button with its rules coloured, and what follows it: a pause sign (ʿUthmānī),
  * the āya-end marker as printed (IndoPak), or the āya's number the app prints (ʿUthmānī).
+ *
+ * Remembered by what it is given (technical spec §9): a full page has well over a hundred of them, and the
+ * page draws again whenever a neighbour is measured, the place is saved or the reciter moves
+ * on; a word whose marks did not change is then not drawn again. So everything it is given is
+ * a value or stays the same object between draws: the page's own word, not a tap built for it.
  */
-export function Word({
-  tap,
+export const Word = memo(function Word({
+  of,
   className,
   pressed,
   onTap,
   indopak = false,
-  ayaEnd,
   playing = false,
   chosen = false,
 }: {
-  tap: WordTap;
+  of: PageWord;
   className?: string;
   pressed: boolean;
-  onTap: (tap: WordTap) => void;
+  onTap: (tap: WordTap, indopak: boolean) => void;
   indopak?: boolean;
-  /** ʿUthmānī text: the āya ends after this word. */
-  ayaEnd?: number;
   /** The reciter is reciting this word (or its āya, without word timings). */
   playing?: boolean;
   /** Its āya is the one chosen to play or repeat. */
   chosen?: boolean;
 }) {
-  const after = tap.word.a;
+  const { m } = useI18n();
+  const { key, word, place, ayaEnd } = of;
+  const segments = useMemo(() => wordSegments(word), [word]);
+  const after = word.a;
+  const tap = (): WordTap => ({
+    key,
+    word,
+    label:
+      place.aya === 0
+        ? m.mushaf.sura(place.sura)
+        : m.mushaf.word(place.sura, place.aya, place.n),
+    place,
+  });
   return (
     <span
       className={className}
-      data-word={tap.key}
+      data-word={key}
       data-playing={playing ? 'true' : undefined}
       data-chosen={chosen ? 'true' : undefined}
     >
@@ -53,9 +69,9 @@ export function Word({
         type="button"
         className="mushaf-word"
         aria-pressed={pressed}
-        onClick={() => onTap(tap)}
+        onClick={() => onTap(tap(), indopak)}
       >
-        <TajweedSpans segments={wordSegments(tap.word)} />
+        <TajweedSpans segments={segments} />
       </button>
       {after &&
         (indopak ? (
@@ -75,4 +91,4 @@ export function Word({
       )}{' '}
     </span>
   );
-}
+});
