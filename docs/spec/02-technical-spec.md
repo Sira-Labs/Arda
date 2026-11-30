@@ -373,7 +373,9 @@ had long been loaded. Four layouts a turn. Now:
 Checked in the browser: pages reached by turning have the same fit, to the third decimal, and
 the same pixels as pages opened directly.
 
-What is left of a turn is one render of the page's words and one layout.
+When the page's fit is known, what is left of a turn is one render of the page's words and
+one layout. A page whose fit is not yet known (reached before it could be measured ahead) is
+laid out twice: once unfitted, to measure it, and once fitted.
 
 **Fewer elements, and words that are not drawn again (2026-11-30).** Two things made that
 smaller without touching what a word is, a button with its rules coloured and named:
@@ -393,23 +395,29 @@ tenth of the layout and would have cost what the browser gives a real button.
 **The measure was off for new pages.** It waited for two frames after the page's number
 changed. Measuring a neighbour ahead starts as soon as the browser is idle, right after the
 first frame, and so fell into the measured span although the page was already on screen. The
-script now stops when the frame that shows the page is painted. Measured that way, both
-builds, CPU four times slower, three sessions of 24 turns each from sūra 2 at reading pace, median and
-the time nine in ten turns stay within, in milliseconds:
+script now stops when the frame that finds the number changed is painted. Measured that way,
+both builds, CPU four times slower, three sessions of 24 turns each from sūra 2 at reading
+pace, median and the time nine in ten turns stay within, in milliseconds:
 
 | Build (2026-11-30) | Script  | A page not seen before | A page seen before  |
 | ------------------ | ------- | ---------------------- | ------------------- |
-| before             | IndoPak | 95, nine in ten 142    | 74, nine in ten 102 |
-| before             | Madīna  | 73, nine in ten 118    | 66, nine in ten 92  |
-| now                | IndoPak | 69, nine in ten 85     | 63, nine in ten 89  |
-| now                | Madīna  | 65, nine in ten 113    | 61, nine in ten 80  |
+| before             | IndoPak | 83, nine in ten 143    | 85, nine in ten 140 |
+| before             | Madīna  | 83, nine in ten 111    | 74, nine in ten 122 |
+| now                | IndoPak | 78, nine in ten 102    | 68, nine in ten 84  |
+| now                | Madīna  | 72, nine in ten 99     | 64, nine in ten 100 |
 
-A full run of `measure.mjs` on the build as merged gave medians of 58 to 80 ms over its
-sixteen rows (two scripts, two starting sūras, leafing and reading, new and seen pages); nine
-in ten turns within 67 to 103 ms in fifteen of them and 137 ms in one; single turns up to
-157 ms. So the median turn is under the target in both scripts, with room; one turn in ten
-is still around it, and a single turn can take half as long again. The table of 2026-11-24
-above is in the old measure and reads higher for new pages than they were shown.
+Sessions differ among themselves by about 15 ms on this machine, which is as much as the gain
+in some rows; an earlier comparison of the same builds had the same order in seven of eight
+cells (medians 61 to 69 ms now, 66 to 95 ms before).
+
+Two full runs of `measure.mjs` on the build as merged (two scripts, two starting sūras,
+leafing and reading, new and seen pages: sixteen rows each) gave medians of 58 to 94 ms; nine
+in ten turns within 66 to 125 ms, in one row 137 ms; single turns up to about 180 ms. The
+slowest row is leafing through new IndoPak pages, a turn every 0.4 s, where a page is reached
+before it could be measured ahead and is laid out twice. So the median turn is under the
+target in both scripts; one turn in ten is around it or over, and a single turn can take
+nearly twice as long. The table of 2026-11-24 above is in the old measure and reads higher
+for new pages than they were shown.
 
 Tests hold the reasons, not the seconds, which flap in CI: a turn within a pack shows the
 next page in the same turn of the event loop, never "loading", and downloads and checks

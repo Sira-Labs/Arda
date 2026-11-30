@@ -98,8 +98,8 @@ async function firstLoad(browser, language) {
 }
 
 /**
- * From the arrow key until the next page is painted: its number is on screen, the frame that
- * shows it has been drawn, and the task queued behind that frame runs. (The address changes
+ * From the arrow key until the next page is painted: a frame finds its number changed, that
+ * frame is drawn, and the task queued behind it runs. (The address changes
  * and the old page's words are still there for a moment: neither says the new page is drawn.)
  *
  * Until 2026-11-30 this waited for a second frame instead. Measuring a neighbour ahead
@@ -127,17 +127,17 @@ async function pageTurns(browser, script, sura, pause) {
                 document.querySelector('.mushaf-page-number')?.textContent;
               const before = number();
               const start = performance.now();
+              // Asked in a frame's own callback: when the number has changed there, this is
+              // the frame that paints the page, and the task queued now runs after its paint.
+              // Waiting for another frame would count a frame the page was already on.
               const look = () => {
-                if (number() !== before) {
-                  requestAnimationFrame(() => {
-                    const painted = new MessageChannel();
-                    painted.port1.onmessage = () => resolve(performance.now() - start);
-                    painted.port2.postMessage(null);
-                  });
-                } else requestAnimationFrame(look);
+                if (number() === before) return requestAnimationFrame(look);
+                const painted = new MessageChannel();
+                painted.port1.onmessage = () => resolve(performance.now() - start);
+                painted.port2.postMessage(null);
               };
               window.dispatchEvent(new KeyboardEvent('keydown', { key }));
-              look();
+              requestAnimationFrame(look);
             }),
           turn < 12 ? 'ArrowLeft' : 'ArrowRight'
         )
