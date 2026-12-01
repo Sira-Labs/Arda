@@ -353,7 +353,8 @@ As described in their ADRs; only confirmed flags reach the student.
 - **Accessibility:** WCAG 2.2 AA; touch targets ≥ 44 px; colour never the only signal; reduced
   motion respected; adjustable Qurʾān text size. _(Checked by test on every commit since
   2026-11-22: structure, names and roles of every screen, and the contrast of the colour
-  tokens. Touch targets measured in a browser on 2026-12-01 on every screen: links standing
+  tokens. Touch targets measured in a browser on 2026-12-01 on every screen that opens without
+  data of its own: links standing
   alone and the labels of checkboxes were 23 to 26 px high and are 44 px now; what needs a
   layout stays a check by hand, with a script for the targets, design system §9.)_
 - **Privacy:** recordings never leave our servers; no tracking; GDPR export and deletion.
