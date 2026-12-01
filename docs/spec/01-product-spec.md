@@ -353,16 +353,20 @@ As described in their ADRs; only confirmed flags reach the student.
 - **Accessibility:** WCAG 2.2 AA; touch targets ≥ 44 px; colour never the only signal; reduced
   motion respected; adjustable Qurʾān text size. _(Checked by test on every commit since
   2026-11-22: structure, names and roles of every screen, and the contrast of the colour
-  tokens; what needs a layout stays a manual check, design system §9.)_
+  tokens. Touch targets measured in a browser on 2026-12-01 on every screen that opens without
+  data of its own: links standing
+  alone and the labels of checkboxes were 23 to 26 px high and are 44 px now; what needs a
+  layout stays a check by hand, with a script for the targets, design system §9.)_
 - **Privacy:** recordings never leave our servers; no tracking; GDPR export and deletion.
 - **Security:** threat model in `docs/security/threat-model.md`; auth hardening from Suffa's
   review; secrets only in environment variables.
 - **Performance:** first load ≤ 2.5 s on a mid-range phone on 4G; muṣḥaf page turn ≤ 100 ms
   from a downloaded pack. _(First load measured and held by a budget since 2026-11-23,
   technical spec §8: 1.7 s in German, 2.0 s in Arabic on a throttled phone profile; it was
-  2.3 s. Page turn measured on 2026-11-24, technical spec §9: the IndoPak page took about 200 ms on
-  the same profile and now takes about 100 to 125 ms new and 85 to 105 ms seen before, like the
-  Madīna page; at the target, not safely under it.)_
+  2.3 s. Page turn measured on 2026-11-30, technical spec §9, on the same
+  profile: 58 to 94 ms at the median in both scripts, nine in ten turns within about 65 to
+  125 ms; it was about 200 ms for the IndoPak page. Under the target at the median, not for
+  every turn.)_
 - **Self-hostable:** CapRover, Postgres, RustFS; no third-party cloud for user data.
 
 ## 7. Plan (summary; details in `docs/plan/`)

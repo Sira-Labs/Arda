@@ -162,10 +162,24 @@ Checked on every commit (2026-11-22), as far as a machine can:
   three surfaces, field edges (`--border-strong`), focus ring and drawings 3:1, tajwīd colours
   3:1 on the page. `--border` is decoration and carries no meaning alone.
 
-jsdom lays nothing out, so target size, reflow, focus order and the states behind a tap (a
-game in play, an open dialog) are still checked by hand and by screenshot in review. A new
-screen needs a path in the test's lists, which the test itself demands; a new text colour is
-added to the list in the contrast test.
+jsdom lays nothing out, so reflow, focus order and the states behind a tap (a game in play, an
+open dialog) are still checked by hand and by screenshot in review.
+
+Touch targets (2026-12-01) have both a reason and a measure:
+
+- The reason, held by `apps/web/tests/targets.test.ts`: `--tap` is 44 px, and a link, a button
+  (`.btn`), a field (`.input`) and the label of a checkbox or radio button are at least that
+  high. A link is a box of that height wherever it stands; only a link inside a sentence may
+  be smaller, as WCAG 2.5.8 allows, and says so with `.in-text` (none exists yet). A word of
+  the muṣḥaf is a word in a line of text and exempt in the same way.
+- The measure, by hand: `apps/web/scripts/targets.mjs` opens every screen on a phone in a
+  browser, signed out and in each role, in German and Arabic, with a word's sheet open and a
+  game in play, and lists what can be tapped and is smaller. It needs Playwright, which the
+  repository does not depend on, so it is not in CI. Screens that show something only with
+  data of their own (assignments, recordings, the log) are not opened by it; their links and
+  buttons get their size from the same rules. A new
+  screen needs a path in the test's lists, which the test itself demands; a new text colour is
+  added to the list in the contrast test.
 
 ## 10. Illustrations
 
