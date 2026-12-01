@@ -412,8 +412,11 @@ in some rows; an earlier comparison of the same builds had the same order in all
 Two full runs of `measure.mjs` on the build as merged (two scripts, two starting sūras,
 leafing and reading, new and seen pages: sixteen rows each) gave medians of 58 to 94 ms; nine
 in ten turns within 66 to 125 ms, in one row 137 ms; single turns up to about 180 ms. The
-slowest row is leafing through new IndoPak pages, a turn every 0.4 s, where a page is reached
-before it could be measured ahead and is laid out twice. So the median turn is under the
+slowest row was leafing through new IndoPak pages, a turn every 0.4 s. That was first put down
+to pages reached before they could be measured ahead and so laid out twice; checked on
+2026-12-01 by logging every measurement, it is not so: even at a turn every 0.25 s each page
+had been measured ahead before it was turned to, and only the page a visit opens on is
+measured in place. The row was the spread between sessions. So the median turn is under the
 target in both scripts; one turn in ten is around it or over, and a single turn can take
 nearly twice as long. The table of 2026-11-24 above is in the old measure and reads higher
 for new pages than they were shown.

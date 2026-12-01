@@ -45,8 +45,23 @@ h3 {
 p {
   margin: 0;
 }
+/* A link is something to tap: at least 44 px high wherever it stands (spec 01 §6, design
+   system §9). A link inside a sentence is the exception WCAG 2.5.8 makes; it says so with
+   `.in-text`. */
 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
   color: var(--accent);
+}
+a.in-text {
+  display: inline;
+  min-height: 0;
+}
+/* A checkbox or radio button is tapped on its label. */
+label:has(> input[type='checkbox']),
+label:has(> input[type='radio']) {
+  min-height: var(--tap);
 }
 
 :focus-visible {
@@ -853,6 +868,11 @@ a {
 }
 .mushaf-sources a {
   color: inherit;
+}
+.mushaf-sources ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .mushaf-text .in-range,
 .mushaf-text .picked {
