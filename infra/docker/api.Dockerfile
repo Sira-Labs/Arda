@@ -42,6 +42,12 @@ ENV NODE_ENV=production
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
+# The api runs `node dist/main.js` and nothing else: the package managers the base image
+# brings (npm with its own node_modules, corepack, yarn) are never run here, and what npm
+# bundles is scanned like everything else in the image (cross-spawn, 2026-12-02).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+      /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app/apps/api
 COPY --from=deps /app/node_modules /app/node_modules
 COPY --from=deps /app/apps/api/node_modules ./node_modules
