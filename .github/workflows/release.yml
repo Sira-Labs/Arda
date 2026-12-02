@@ -116,6 +116,9 @@ jobs:
           # Test tooling must not be in the image.
           docker run --rm --entrypoint sh smoke/arda-api:test -c \
             'for m in vitest vite esbuild rollup; do test ! -e /app/node_modules/$m || { echo "$m in image"; exit 1; }; done'
+          # Nor the package managers of the base image: the api only runs node.
+          docker run --rm --entrypoint sh smoke/arda-api:test -c \
+            'for t in npm npx corepack yarn; do ! command -v $t || { echo "$t in image"; exit 1; }; done; test ! -e /usr/local/lib/node_modules/npm || { echo "npm files in image"; exit 1; }'
       - name: smoke test backup (dump, verify, restore)
         if: matrix.name == 'backup'
         env:
