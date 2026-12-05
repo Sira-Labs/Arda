@@ -1,0 +1,780 @@
+{
+  "_about": "Sample answers of the api for scripts/targets.mjs: one ḥalaqa with what its teacher, a student and an admin see in it. No Qurʾānic text: recitations and assignments name sūra and āyāt by number, which the app reads from its packs. tests/targetsData.test.tsx shows each screen takes these answers.",
+  "halaqa": "22222222-2222-4222-8222-222222222222",
+  "everyone": {
+    "GET /api/v1/account/sessions": {
+      "sessions": [
+        {
+          "id": "d1",
+          "createdAt": "2026-11-20T10:00:00Z",
+          "lastActiveAt": "2026-11-20T10:00:00Z",
+          "expiresAt": "2026-12-20T10:00:00Z",
+          "userAgent": "Mozilla/5.0 (Android 14; Mobile) Firefox/130",
+          "current": true
+        },
+        {
+          "id": "d2",
+          "createdAt": "2026-11-20T10:00:00Z",
+          "lastActiveAt": "2026-11-20T10:00:00Z",
+          "expiresAt": "2026-12-20T10:00:00Z",
+          "userAgent": null,
+          "current": false
+        }
+      ]
+    },
+    "GET /api/v1/account/2fa": {
+      "enabled": true,
+      "confirmed": true
+    },
+    "GET /api/v1/speech/evaluation": {
+      "available": true,
+      "optedIn": false,
+      "since": null
+    },
+    "POST /api/v1/progress/sync": {
+      "cards": [],
+      "bestTimes": {}
+    }
+  },
+  "student": {
+    "GET /api/v1/halaqat": {
+      "halaqat": [
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "name": "Juzʾ ʿAmma",
+          "oneToOne": false,
+          "role": "student",
+          "status": "active",
+          "teacherName": "Person",
+          "students": 1,
+          "pending": null
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222": {
+      "role": "student",
+      "halaqa": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "name": "Juzʾ ʿAmma",
+        "oneToOne": false,
+        "teacherName": "Person",
+        "createdAt": "2026-10-03T12:00:00Z"
+      }
+    },
+    "GET /api/v1/assignments": {
+      "assignments": [
+        {
+          "id": "44444444-4444-4444-8444-444444444441",
+          "kind": "recite",
+          "studentId": null,
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "pages": null,
+          "focusRule": null,
+          "repetitions": null,
+          "note": "Langsam, mit Ghunna.",
+          "dueOn": "2026-12-12",
+          "createdAt": "2026-11-20T10:00:00Z",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "halaqaName": "Juzʾ ʿAmma",
+          "fromName": "Person",
+          "doneAt": null
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444442",
+          "kind": "read",
+          "studentId": null,
+          "range": null,
+          "pages": {
+            "layout": "indopak-15",
+            "from": 587,
+            "to": 588
+          },
+          "focusRule": null,
+          "repetitions": null,
+          "note": "Langsam, mit Ghunna.",
+          "dueOn": "2026-12-12",
+          "createdAt": "2026-11-20T10:00:00Z",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "halaqaName": "Juzʾ ʿAmma",
+          "fromName": "Person",
+          "doneAt": null
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/assignments": {
+      "role": "student",
+      "more": false,
+      "assignments": [
+        {
+          "id": "44444444-4444-4444-8444-444444444441",
+          "kind": "recite",
+          "studentId": null,
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "pages": null,
+          "focusRule": null,
+          "repetitions": null,
+          "note": "Langsam, mit Ghunna.",
+          "dueOn": "2026-12-12",
+          "createdAt": "2026-11-20T10:00:00Z",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "halaqaName": "Juzʾ ʿAmma",
+          "fromName": "Person",
+          "doneAt": null
+        }
+      ]
+    },
+    "GET /api/v1/recordings": {
+      "more": true,
+      "recordings": [
+        {
+          "id": "55555555-5555-4555-8555-555555555551",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "assignmentId": null,
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "mime": "audio/webm",
+          "bytes": 40960,
+          "durationMs": 20000,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "review": null,
+          "halaqaName": "Juzʾ ʿAmma"
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555552",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "assignmentId": null,
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "mime": "audio/webm",
+          "bytes": 40960,
+          "durationMs": 20000,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "review": {
+            "verdict": "again",
+            "remark": "ghunnaShort",
+            "note": "Die Ghunna zwei Zählzeiten halten.",
+            "noteLanguage": "de",
+            "marks": [
+              {
+                "aya": 1,
+                "word": 1,
+                "topic": "ikhfa"
+              }
+            ],
+            "voiceNote": {
+              "mime": "audio/webm",
+              "bytes": 2048,
+              "durationMs": 4000
+            },
+            "reviewerName": "Person",
+            "reviewedAt": "2026-11-21T10:00:00Z"
+          },
+          "halaqaName": "Juzʾ ʿAmma"
+        }
+      ]
+    },
+    "GET /api/v1/arda-log/summary": {
+      "summary": [
+        {
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "halaqaName": "Juzʾ ʿAmma",
+          "sura": 78,
+          "times": 2,
+          "lastOn": "2026-11-21",
+          "lastVerdict": "again"
+        }
+      ]
+    },
+    "POST /api/v1/recordings/55555555-5555-4555-8555-555555555552/note-translation": {
+      "status": "unavailable",
+      "reason": "not_configured"
+    }
+  },
+  "teacher": {
+    "GET /api/v1/halaqat": {
+      "halaqat": [
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "name": "Juzʾ ʿAmma",
+          "oneToOne": false,
+          "role": "teacher",
+          "status": "active",
+          "teacherName": "Person",
+          "students": 1,
+          "pending": 1
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222": {
+      "role": "teacher",
+      "halaqa": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "name": "Juzʾ ʿAmma",
+        "oneToOne": false,
+        "teacherName": "Person",
+        "createdAt": "2026-10-03T12:00:00Z"
+      },
+      "members": [
+        {
+          "userId": "33333333-3333-4333-8333-333333333331",
+          "name": "Amina",
+          "email": "amina@example.org",
+          "role": "student",
+          "status": "active",
+          "joinedAt": "2026-11-20T10:00:00Z"
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333332",
+          "name": null,
+          "email": "yusuf@example.org",
+          "role": "student",
+          "status": "pending",
+          "joinedAt": "2026-11-20T10:00:00Z"
+        }
+      ],
+      "invite": {
+        "createdAt": "2026-11-20T10:00:00Z",
+        "expiresAt": "2026-12-20T10:00:00Z"
+      }
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/assignments": {
+      "role": "teacher",
+      "more": true,
+      "assignments": [
+        {
+          "id": "44444444-4444-4444-8444-444444444441",
+          "kind": "recite",
+          "studentId": null,
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "pages": null,
+          "focusRule": null,
+          "repetitions": null,
+          "note": "Langsam, mit Ghunna.",
+          "dueOn": "2026-12-12",
+          "createdAt": "2026-11-20T10:00:00Z",
+          "studentName": null,
+          "targets": 1,
+          "done": [
+            {
+              "userId": "33333333-3333-4333-8333-333333333331",
+              "name": "Amina",
+              "email": "amina@example.org",
+              "doneAt": "2026-11-22T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444442",
+          "kind": "read",
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "range": null,
+          "pages": {
+            "layout": "indopak-15",
+            "from": 587,
+            "to": 588
+          },
+          "focusRule": null,
+          "repetitions": null,
+          "note": "Langsam, mit Ghunna.",
+          "dueOn": "2026-12-12",
+          "createdAt": "2026-11-20T10:00:00Z",
+          "studentName": "Amina",
+          "targets": 1,
+          "done": []
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/recordings": {
+      "more": true,
+      "recordings": [
+        {
+          "id": "55555555-5555-4555-8555-555555555551",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "assignmentId": null,
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "mime": "audio/webm",
+          "bytes": 40960,
+          "durationMs": 20000,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "review": null,
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "studentName": "Amina",
+          "studentEmail": "amina@example.org",
+          "hints": [
+            {
+              "aya": 1,
+              "word": 2,
+              "topic": "ikhfa"
+            }
+          ]
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555552",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "assignmentId": null,
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "mime": "audio/webm",
+          "bytes": 40960,
+          "durationMs": 20000,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "review": {
+            "verdict": "again",
+            "remark": "ghunnaShort",
+            "note": "Die Ghunna zwei Zählzeiten halten.",
+            "noteLanguage": "de",
+            "marks": [
+              {
+                "aya": 1,
+                "word": 1,
+                "topic": "ikhfa"
+              }
+            ],
+            "voiceNote": {
+              "mime": "audio/webm",
+              "bytes": 2048,
+              "durationMs": 4000
+            },
+            "reviewerName": "Person",
+            "reviewedAt": "2026-11-21T10:00:00Z"
+          },
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "studentName": "Amina",
+          "studentEmail": "amina@example.org"
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/arda-log/summary": {
+      "summary": [
+        {
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "studentName": "Amina",
+          "sura": 78,
+          "times": 2,
+          "lastOn": "2026-11-21",
+          "lastVerdict": "again"
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/arda-log": {
+      "more": true,
+      "entries": [
+        {
+          "id": "66666666-6666-4666-8666-666666666661",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "studentName": "Amina",
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "recitedOn": "2026-11-21",
+          "verdict": "again",
+          "remark": "ghunnaShort",
+          "note": "Noch einmal bis Āya 5.",
+          "marks": [
+            {
+              "aya": 1,
+              "word": 1,
+              "topic": "ikhfa"
+            }
+          ],
+          "source": "in_person",
+          "recordingId": null,
+          "writtenByName": "Person",
+          "createdAt": "2026-11-20T10:00:00Z"
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/rules": {
+      "since": "2026-07-12",
+      "struggles": [
+        {
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "studentName": "Amina",
+          "topic": "ikhfa",
+          "openCards": 3,
+          "lapses": 2,
+          "remarks": 1,
+          "marks": 2,
+          "lastNotedOn": "2026-11-21"
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/speech/agreement": {
+      "recordings": 4,
+      "students": 1,
+      "gate": {
+        "occurrences": 50,
+        "agreement": 0.9
+      },
+      "rows": [
+        {
+          "model": "sample",
+          "topic": "ikhfa",
+          "bothCheck": 2,
+          "bothGood": 10,
+          "falseAlarms": 1,
+          "misses": 1,
+          "unclear": 0,
+          "unheard": 0,
+          "occurrences": 14,
+          "agreement": 0.86,
+          "reachesGate": false
+        }
+      ]
+    },
+    "GET /api/v1/assignments": {
+      "assignments": []
+    },
+    "GET /api/v1/recordings": {
+      "recordings": [],
+      "more": false
+    },
+    "GET /api/v1/arda-log/summary": {
+      "summary": []
+    }
+  },
+  "admin": {
+    "GET /api/v1/halaqat": {
+      "halaqat": [
+        {
+          "id": "22222222-2222-4222-8222-222222222222",
+          "name": "Juzʾ ʿAmma",
+          "oneToOne": false,
+          "role": "teacher",
+          "status": "active",
+          "teacherName": "Person",
+          "students": 1,
+          "pending": 1
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222": {
+      "role": "teacher",
+      "halaqa": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "name": "Juzʾ ʿAmma",
+        "oneToOne": false,
+        "teacherName": "Person",
+        "createdAt": "2026-10-03T12:00:00Z"
+      },
+      "members": [
+        {
+          "userId": "33333333-3333-4333-8333-333333333331",
+          "name": "Amina",
+          "email": "amina@example.org",
+          "role": "student",
+          "status": "active",
+          "joinedAt": "2026-11-20T10:00:00Z"
+        },
+        {
+          "userId": "33333333-3333-4333-8333-333333333332",
+          "name": null,
+          "email": "yusuf@example.org",
+          "role": "student",
+          "status": "pending",
+          "joinedAt": "2026-11-20T10:00:00Z"
+        }
+      ],
+      "invite": {
+        "createdAt": "2026-11-20T10:00:00Z",
+        "expiresAt": "2026-12-20T10:00:00Z"
+      }
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/assignments": {
+      "role": "teacher",
+      "more": true,
+      "assignments": [
+        {
+          "id": "44444444-4444-4444-8444-444444444441",
+          "kind": "recite",
+          "studentId": null,
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "pages": null,
+          "focusRule": null,
+          "repetitions": null,
+          "note": "Langsam, mit Ghunna.",
+          "dueOn": "2026-12-12",
+          "createdAt": "2026-11-20T10:00:00Z",
+          "studentName": null,
+          "targets": 1,
+          "done": [
+            {
+              "userId": "33333333-3333-4333-8333-333333333331",
+              "name": "Amina",
+              "email": "amina@example.org",
+              "doneAt": "2026-11-22T10:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444442",
+          "kind": "read",
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "range": null,
+          "pages": {
+            "layout": "indopak-15",
+            "from": 587,
+            "to": 588
+          },
+          "focusRule": null,
+          "repetitions": null,
+          "note": "Langsam, mit Ghunna.",
+          "dueOn": "2026-12-12",
+          "createdAt": "2026-11-20T10:00:00Z",
+          "studentName": "Amina",
+          "targets": 1,
+          "done": []
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/recordings": {
+      "more": true,
+      "recordings": [
+        {
+          "id": "55555555-5555-4555-8555-555555555551",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "assignmentId": null,
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "mime": "audio/webm",
+          "bytes": 40960,
+          "durationMs": 20000,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "review": null,
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "studentName": "Amina",
+          "studentEmail": "amina@example.org",
+          "hints": [
+            {
+              "aya": 1,
+              "word": 2,
+              "topic": "ikhfa"
+            }
+          ]
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555552",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "assignmentId": null,
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "mime": "audio/webm",
+          "bytes": 40960,
+          "durationMs": 20000,
+          "createdAt": "2026-11-20T10:00:00Z",
+          "review": {
+            "verdict": "again",
+            "remark": "ghunnaShort",
+            "note": "Die Ghunna zwei Zählzeiten halten.",
+            "noteLanguage": "de",
+            "marks": [
+              {
+                "aya": 1,
+                "word": 1,
+                "topic": "ikhfa"
+              }
+            ],
+            "voiceNote": {
+              "mime": "audio/webm",
+              "bytes": 2048,
+              "durationMs": 4000
+            },
+            "reviewerName": "Person",
+            "reviewedAt": "2026-11-21T10:00:00Z"
+          },
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "studentName": "Amina",
+          "studentEmail": "amina@example.org"
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/arda-log/summary": {
+      "summary": [
+        {
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "studentName": "Amina",
+          "sura": 78,
+          "times": 2,
+          "lastOn": "2026-11-21",
+          "lastVerdict": "again"
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/arda-log": {
+      "more": true,
+      "entries": [
+        {
+          "id": "66666666-6666-4666-8666-666666666661",
+          "halaqaId": "22222222-2222-4222-8222-222222222222",
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "studentName": "Amina",
+          "range": {
+            "sura": 78,
+            "from": 1,
+            "to": 5
+          },
+          "recitedOn": "2026-11-21",
+          "verdict": "again",
+          "remark": "ghunnaShort",
+          "note": "Noch einmal bis Āya 5.",
+          "marks": [
+            {
+              "aya": 1,
+              "word": 1,
+              "topic": "ikhfa"
+            }
+          ],
+          "source": "in_person",
+          "recordingId": null,
+          "writtenByName": "Person",
+          "createdAt": "2026-11-20T10:00:00Z"
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/rules": {
+      "since": "2026-07-12",
+      "struggles": [
+        {
+          "studentId": "33333333-3333-4333-8333-333333333331",
+          "studentName": "Amina",
+          "topic": "ikhfa",
+          "openCards": 3,
+          "lapses": 2,
+          "remarks": 1,
+          "marks": 2,
+          "lastNotedOn": "2026-11-21"
+        }
+      ]
+    },
+    "GET /api/v1/halaqat/22222222-2222-4222-8222-222222222222/speech/agreement": {
+      "recordings": 4,
+      "students": 1,
+      "gate": {
+        "occurrences": 50,
+        "agreement": 0.9
+      },
+      "rows": [
+        {
+          "model": "sample",
+          "topic": "ikhfa",
+          "bothCheck": 2,
+          "bothGood": 10,
+          "falseAlarms": 1,
+          "misses": 1,
+          "unclear": 0,
+          "unheard": 0,
+          "occurrences": 14,
+          "agreement": 0.86,
+          "reachesGate": false
+        }
+      ]
+    },
+    "GET /api/v1/admin/users": {
+      "next": "c2",
+      "users": [
+        {
+          "id": "33333333-3333-4333-8333-333333333331",
+          "email": "amina@example.org",
+          "name": "Amina",
+          "role": "student",
+          "emailVerified": true,
+          "disabled": false,
+          "createdAt": "2026-11-20T10:00:00Z"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333332",
+          "email": "yusuf@example.org",
+          "name": null,
+          "role": "teacher",
+          "emailVerified": false,
+          "disabled": true,
+          "createdAt": "2026-11-20T10:00:00Z"
+        }
+      ]
+    },
+    "GET /api/v1/admin/audit": {
+      "next": "2",
+      "entries": [
+        {
+          "id": "3",
+          "actorId": "u1",
+          "actorEmail": "person@example.org",
+          "subjectEmail": "yusuf@example.org",
+          "halaqaName": null,
+          "action": "user.role_changed",
+          "targetType": "user",
+          "targetId": "33333333-3333-4333-8333-333333333332",
+          "details": {
+            "from": "student",
+            "to": "teacher"
+          },
+          "ipAddress": "203.0.113.7",
+          "createdAt": "2026-11-20T10:00:00Z"
+        },
+        {
+          "id": "2",
+          "actorId": "u1",
+          "actorEmail": "person@example.org",
+          "subjectEmail": "amina@example.org",
+          "halaqaName": "Juzʾ ʿAmma",
+          "action": "halaqa.member_approved",
+          "targetType": "halaqa",
+          "targetId": "22222222-2222-4222-8222-222222222222",
+          "details": {
+            "userId": "33333333-3333-4333-8333-333333333331"
+          },
+          "ipAddress": null,
+          "createdAt": "2026-11-20T10:00:00Z"
+        }
+      ]
+    },
+    "GET /api/v1/assignments": {
+      "assignments": []
+    },
+    "GET /api/v1/recordings": {
+      "recordings": [],
+      "more": false
+    },
+    "GET /api/v1/arda-log/summary": {
+      "summary": []
+    }
+  }
+}

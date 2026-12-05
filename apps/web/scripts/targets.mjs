@@ -13,16 +13,18 @@
 // their size.
 //
 // It opens every screen on a phone, signed out and as student, teacher and admin, in German
-// and Arabic, with an api that knows one ḥalaqa and nothing else, and a few states behind a
-// tap (a word's sheet, a game in play). What a screen shows only with data of its own
-// (assignments, recordings, the log) is not opened; those links and buttons get their size
-// from the same rules.
+// and Arabic, and a few states behind a tap (a word's sheet, a game in play, what a screen
+// folds away). Signed in, the api answers with sample data (targets-data.json): a ḥalaqa with
+// members, assignments, recordings with and without a review, the ʿarḍ log, the rules a
+// student struggles with, the admin's people and audit log, so the screens are measured with
+// what they show in use. tests/targetsData.test.tsx holds that the screens take those answers.
 //
 // Exempt, as in WCAG 2.5.8: a link inside a sentence, and a word of the muṣḥaf, which is a
 // word in a line of text. Exits 1 when it finds anything else.
 
 // The functions handed to the page run in the browser.
 /* global document, getComputedStyle, localStorage */
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -30,7 +32,11 @@ const { chromium } = require('playwright');
 
 const base = process.argv[2] ?? 'http://localhost:4173';
 const MIN = 44;
-const HALAQA = '22222222-2222-4222-8222-222222222222';
+/** What the api answers: one ḥalaqa as its teacher, a student and an admin see it. */
+const sample = JSON.parse(
+  readFileSync(new URL('./targets-data.json', import.meta.url), 'utf8')
+);
+const HALAQA = sample.halaqa;
 
 const PATHS = [
   '/',
@@ -74,28 +80,14 @@ const SIGNED_IN = [
   '/mushaf/78',
 ];
 
-const halaqa = {
-  role: 'teacher',
-  halaqa: {
-    id: HALAQA,
-    name: 'Juzʾ ʿAmma',
-    oneToOne: false,
-    teacherName: 'Person',
-    createdAt: '2026-10-03T12:00:00Z',
-  },
-  members: ['active', 'pending'].map((status, i) => ({
-    userId: `s${i}`,
-    name: `Student ${i}`,
-    email: `s${i}@example.org`,
-    role: 'student',
-    status,
-    joinedAt: '2026-10-03T12:00:00Z',
-  })),
-};
-
-/** An api that knows who is signed in and one ḥalaqa; everything else is empty or missing. */
+/**
+ * The api: who is signed in, and the sample answers for that role (targets-data.json), by
+ * method and path without the query. Signed out, and for everything else, it knows nothing.
+ */
+const unanswered = new Set();
 function answer(route, who, language) {
-  const path = new URL(route.request().url()).pathname;
+  const request = route.request();
+  const path = new URL(request.url()).pathname;
   const json = (body, status = 200) =>
     route.fulfill({
       status,
@@ -114,13 +106,12 @@ function answer(route, who, language) {
         })
       : json({ error: 'unauthorized' }, 401);
   }
-  if (path === `/api/v1/halaqat/${HALAQA}`) return json(halaqa);
-  if (path === `/api/v1/halaqat/${HALAQA}/assignments`)
-    return json({ role: 'teacher', assignments: [], more: false });
-  if (/\/recordings$/.test(path)) return json({ recordings: [], more: false });
-  if (/\/arda-log\/summary$/.test(path)) return json({ summary: [] });
-  if (/\/rules$/.test(path)) return json({ since: '2026-07-12', struggles: [] });
-  return json({ error: 'not_found' }, 404);
+  const key = `${request.method()} ${path}`;
+  const known = who ? (sample[who][key] ?? sample.everyone[key]) : undefined;
+  // A question the sample has no answer to leaves a screen in its error state, and the
+  // script would measure that instead of the screen in use: it is reported like a finding.
+  if (who && !known) unanswered.add(`${key} (${who})`);
+  return known ? json(known) : json({ error: 'not_found' }, 404);
 }
 
 /** What can be tapped on the page and is smaller than `min` either way. */
@@ -174,6 +165,18 @@ async function behindATap(page, path) {
     await page.getByRole('dialog').waitFor();
     return 'a word’s sheet';
   }
+  // What a screen folds away (a student's entries in the log, an original under its
+  // translation) is opened, one after the other, as opening one can show another.
+  const folded = page.locator(
+    'main details:not([open]) > summary, main button[aria-expanded="false"]'
+  );
+  let opened = 0;
+  while (opened < 12 && (await folded.count()) > 0) {
+    await folded.first().click();
+    await page.waitForTimeout(250);
+    opened += 1;
+  }
+  if (opened > 0) return 'everything unfolded';
   if (path.includes('/spiel/') || path.endsWith('/test') || path.endsWith('/quiz')) {
     // The first thing a game offers: its start, or its first answer.
     const first = page.locator('main button:not([disabled])').first();
@@ -237,9 +240,12 @@ for (const [what, where] of [...findings.entries()].sort()) {
       (places.length > 3 ? ` and ${places.length - 3} more` : '')
   );
 }
+for (const question of [...unanswered].sort()) {
+  console.log(`no sample answer: ${question}`);
+}
 console.log(
   findings.size === 0
     ? `No target under ${MIN} px in ${screens} screens and states.`
     : `${findings.size} kinds of target under ${MIN} px in ${screens} screens and states.`
 );
-process.exit(findings.size === 0 ? 0 : 1);
+process.exit(findings.size === 0 && unanswered.size === 0 ? 0 : 1);

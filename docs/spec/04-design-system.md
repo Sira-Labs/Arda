@@ -173,11 +173,17 @@ Touch targets (2026-12-01) have both a reason and a measure:
   be smaller, as WCAG 2.5.8 allows, and says so with `.in-text` (none exists yet). A word of
   the muṣḥaf is a word in a line of text and exempt in the same way.
 - The measure, by hand: `apps/web/scripts/targets.mjs` opens every screen on a phone in a
-  browser, signed out and in each role, in German and Arabic, with a word's sheet open and a
-  game in play, and lists what can be tapped and is smaller. It needs Playwright, which the
-  repository does not depend on, so it is not in CI. Screens that show something only with
-  data of their own (assignments, recordings, the log) are not opened by it; their links and
-  buttons get their size from the same rules. A new
+  browser, signed out and in each role, in German and Arabic, with a word's sheet open, a game
+  in play and what a screen folds away unfolded, and lists what can be tapped and is smaller.
+  Signed in, it answers for the api with sample data (`targets-data.json`: a ḥalaqa with
+  members, assignments, recordings with and without a review, the ʿarḍ log, the rules a
+  student struggles with, the admin's people and audit log), so the screens are measured with
+  what they show in use (2026-12-05); `apps/web/tests/targetsData.test.tsx` holds on every
+  commit that the screens take those answers. It needs Playwright, which the repository does
+  not depend on, so it is not in CI.
+- A word the sheikh taps to mark it in a recitation is a control, not a word in a line of
+  text: it is at least 44 px wide (`button.recited-word`). Found with the sample data; short
+  words were 28 to 37 px. A new
   screen needs a path in the test's lists, which the test itself demands; a new text colour is
   added to the list in the contrast test.
 
