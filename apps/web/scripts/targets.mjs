@@ -84,6 +84,7 @@ const SIGNED_IN = [
  * The api: who is signed in, and the sample answers for that role (targets-data.json), by
  * method and path without the query. Signed out, and for everything else, it knows nothing.
  */
+const unanswered = new Set();
 function answer(route, who, language) {
   const request = route.request();
   const path = new URL(request.url()).pathname;
@@ -107,6 +108,9 @@ function answer(route, who, language) {
   }
   const key = `${request.method()} ${path}`;
   const known = who ? (sample[who][key] ?? sample.everyone[key]) : undefined;
+  // A question the sample has no answer to leaves a screen in its error state, and the
+  // script would measure that instead of the screen in use: it is reported like a finding.
+  if (who && !known) unanswered.add(`${key} (${who})`);
   return known ? json(known) : json({ error: 'not_found' }, 404);
 }
 
@@ -236,9 +240,12 @@ for (const [what, where] of [...findings.entries()].sort()) {
       (places.length > 3 ? ` and ${places.length - 3} more` : '')
   );
 }
+for (const question of [...unanswered].sort()) {
+  console.log(`no sample answer: ${question}`);
+}
 console.log(
   findings.size === 0
     ? `No target under ${MIN} px in ${screens} screens and states.`
     : `${findings.size} kinds of target under ${MIN} px in ${screens} screens and states.`
 );
-process.exit(findings.size === 0 ? 0 : 1);
+process.exit(findings.size === 0 && unanswered.size === 0 ? 0 : 1);

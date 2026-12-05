@@ -30,6 +30,10 @@
       "available": true,
       "optedIn": false,
       "since": null
+    },
+    "POST /api/v1/progress/sync": {
+      "cards": [],
+      "bestTimes": {}
     }
   },
   "student": {
@@ -194,6 +198,10 @@
           "lastVerdict": "again"
         }
       ]
+    },
+    "POST /api/v1/recordings/55555555-5555-4555-8555-555555555552/note-translation": {
+      "status": "unavailable",
+      "reason": "not_configured"
     }
   },
   "teacher": {
@@ -441,6 +449,16 @@
           "reachesGate": false
         }
       ]
+    },
+    "GET /api/v1/assignments": {
+      "assignments": []
+    },
+    "GET /api/v1/recordings": {
+      "recordings": [],
+      "more": false
+    },
+    "GET /api/v1/arda-log/summary": {
+      "summary": []
     }
   },
   "admin": {
@@ -747,6 +765,16 @@
           "createdAt": "2026-11-20T10:00:00Z"
         }
       ]
+    },
+    "GET /api/v1/assignments": {
+      "assignments": []
+    },
+    "GET /api/v1/recordings": {
+      "recordings": [],
+      "more": false
+    },
+    "GET /api/v1/arda-log/summary": {
+      "summary": []
     }
   }
 }

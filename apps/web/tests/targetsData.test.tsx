@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import axe from 'axe-core';
 import type { PackIndex } from '@arda/quran';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { routes } from '@/App';
+import { de } from '@/i18n/messages/de';
 import type { PackLoaderDeps } from '@/content/packs';
 import { PackLoaderContext } from '@/modules/mushaf/usePack';
 import type { Me } from '@/services/auth';
@@ -52,8 +53,8 @@ const person = (role: Role): Me => ({
 
 const HALAQA = `/halaqa/${sample.halaqa}`;
 
-/** Per role and screen: what of the sample must be on it. */
-const SHOWN: [Role, string, string[]][] = [
+/** Per role and screen: what of the sample must be on it, and what only a look can tell. */
+const SHOWN: [Role, string, string[], (() => Promise<void>)?][] = [
   ['student', '/', ['Langsam, mit Ghunna.', 'Juzʾ ʿAmma']],
   ['student', '/sheikh', ['Juzʾ ʿAmma']],
   ['student', HALAQA, ['Langsam, mit Ghunna.']],
@@ -67,6 +68,24 @@ const SHOWN: [Role, string, string[]][] = [
       'Langsam, mit Ghunna.',
       'Die Ghunna zwei Zählzeiten halten.',
     ],
+    // The student's name is in the members' answer too, so it shows nothing about these.
+    async () => {
+      // Rule by rule: the rule of the sample, with the way to its card.
+      const rules = document.getElementById('rules-title')!.closest('section')!;
+      await waitFor(() =>
+        expect(rules.querySelector('a[href="/pfad/2/ikhfa"]')).not.toBeNull()
+      );
+      expect(rules).not.toHaveTextContent(de.struggles.none);
+      // The agreement report: the one rule it compared.
+      await waitFor(() =>
+        expect(document.querySelectorAll('.agreement-table tbody tr')).toHaveLength(1)
+      );
+      // The ʿarḍ log: the student's sūras, and her entries once they are opened.
+      fireEvent.click(await screen.findByRole('button', { name: de.arda.history }));
+      expect(
+        await screen.findByText('Noch einmal bis Āya 5.', { exact: false })
+      ).toBeVisible();
+    },
   ],
   ['teacher', '/sheikh', ['Juzʾ ʿAmma']],
   ['admin', '/verwaltung', ['Amina', 'yusuf@example.org', '203.0.113.7']],
@@ -79,7 +98,7 @@ describe('the sample answers of the touch-target script', () => {
   });
   afterEach(cleanup);
 
-  for (const [role, path, texts] of SHOWN) {
+  for (const [role, path, texts, look] of SHOWN) {
     it(`${path.replace(sample.halaqa, ':id')} as ${role} shows them`, async () => {
       const router = createMemoryRouter(routes, { initialEntries: [path] });
       const { container } = render(
@@ -94,6 +113,7 @@ describe('the sample answers of the touch-target script', () => {
           expect(screen.getAllByText(text, { exact: false }).length).toBeGreaterThan(0)
         );
       }
+      await look?.();
       const results = await axe.run(container, {
         runOnly: [
           'wcag2a',
@@ -112,6 +132,37 @@ describe('the sample answers of the touch-target script', () => {
       ).toEqual([]);
     });
   }
+
+  it('leaves the home screen of nobody asking in vain', async () => {
+    // What the home screen asks of everyone must be answered for every role, or the script
+    // measures an error state there.
+    for (const role of ['student', 'teacher', 'admin'] as const) {
+      const api = fakeApi(answersOf(role), person(role));
+      const router = createMemoryRouter(routes, { initialEntries: ['/'] });
+      render(
+        <Providers client={api.client}>
+          <PackLoaderContext.Provider value={shippedPacks}>
+            <RouterProvider router={router} />
+          </PackLoaderContext.Provider>
+        </Providers>
+      );
+      await screen.findByRole('heading', { level: 1 });
+      await waitFor(() => {
+        const asked = api.calls
+          .filter((call) => call.method === 'GET' && call.path !== '/api/v1/me')
+          .map((call) => `GET ${call.path.split('?')[0]}`);
+        expect(asked.length, role).toBeGreaterThan(0);
+      });
+      const known = { ...sample.everyone, ...sample[role] } as Record<string, unknown>;
+      const unanswered = api.calls
+        .filter((call) => call.method === 'GET' && call.path !== '/api/v1/me')
+        .map((call) => `GET ${call.path.split('?')[0]}`)
+        .filter((key) => !(key in known));
+      expect(unanswered, role).toEqual([]);
+      expect(screen.queryAllByRole('alert'), role).toEqual([]);
+      cleanup();
+    }
+  });
 
   it('answers every role with a ḥalaqa of its own view', () => {
     const view = (role: Role) =>
