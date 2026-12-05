@@ -44,6 +44,11 @@ describe('touch targets (spec 01 §6)', () => {
     expect(rule(selector)).toMatch(/min-height:\s*var\(--tap\)/);
   });
 
+  it('gives a word the sheikh taps to mark it that width', () => {
+    // A word of the muṣḥaf page is read and may be as narrow as it is; this one is a control.
+    expect(rule('button.recited-word')).toMatch(/min-inline-size:\s*var\(--tap\)/);
+  });
+
   it('lets a link be a box, so the height holds', () => {
     // An inline box ignores min-height.
     expect(rule('a')).toMatch(/display:\s*inline-flex/);

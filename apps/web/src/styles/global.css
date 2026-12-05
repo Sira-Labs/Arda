@@ -1188,7 +1188,10 @@ article[data-docked='sheet'] {
   color: inherit;
   font: inherit;
 }
+/* The sheikh taps a word to mark it: unlike a word of the muṣḥaf page, which is read, this
+   one is a control, and a short word next to another is easily missed (spec 01 §6). */
 button.recited-word {
+  min-inline-size: var(--tap);
   cursor: pointer;
 }
 button.recited-word:hover {
