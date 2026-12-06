@@ -216,14 +216,18 @@ async function* behindTaps(page, path, who) {
   }
   if (opened > 0) yield 'everything unfolded';
   // A teacher's spoken note on a recitation: while it records, and the note to keep or drop.
-  const voiceNote = page.locator('main .record-button').first();
+  const voiceNote = page.locator('main [role="group"] > .record-button').first();
   if (path.startsWith('/halaqa/') && (await voiceNote.count()) > 0) {
+    // The recorder that is started, by the label it is named by: the recitation it belongs
+    // to has a player of its own, and a recitation reviewed before can have a note already.
+    const named = await voiceNote.locator('xpath=..').getAttribute('aria-labelledby');
+    const recorder = page.locator(`main [role="group"][aria-labelledby="${named}"]`);
     await voiceNote.click();
-    await page.locator('main .recording-now').waitFor();
+    await recorder.locator('.recording-now').waitFor();
     yield 'a spoken note recording';
     await page.waitForTimeout(1200);
-    await page.locator('main .recording-now + .btn-primary').click();
-    await page.locator('main audio').first().waitFor();
+    await recorder.locator('.recording-now + .btn-primary').click();
+    await recorder.locator('audio').waitFor();
     yield 'a spoken note recorded';
   }
   if (path.includes('/spiel/') || path.endsWith('/test') || path.endsWith('/quiz')) {
