@@ -7,14 +7,18 @@
 //
 //   NODE_PATH=$(npm root -g) node apps/web/scripts/targets.mjs http://localhost:4173
 //
+// With TARGETS_LIST=1 before it, it names every screen and state it measured: a state that is
+// missing from that list was not reached (a button that is not offered there, for one).
+//
 // It needs Playwright with Chromium, which the repository does not depend on, so it is not run
 // in CI: jsdom lays nothing out and cannot measure. CI holds the reasons instead
 // (tests/targets.test.ts): the rules that give links, buttons, fields and checkbox labels
 // their size.
 //
 // It opens every screen on a phone, signed out and as student, teacher and admin, in German
-// and Arabic, and a few states behind a tap (a word's sheet, a game in play, what a screen
-// folds away). Signed in, the api answers with sample data (targets-data.json): a ḥalaqa with
+// and Arabic, and the states behind a tap (a word's sheet, a game in play, what a screen
+// folds away, a recitation and a spoken note being recorded with a microphone the browser
+// makes up). Signed in, the api answers with sample data (targets-data.json): a ḥalaqa with
 // members, assignments, recordings with and without a review, the ʿarḍ log, the rules a
 // student struggles with, the admin's people and audit log, so the screens are measured with
 // what they show in use. tests/targetsData.test.tsx holds that the screens take those answers.
@@ -117,7 +121,8 @@ function answer(route, who, language) {
 /** What can be tapped on the page and is smaller than `min` either way. */
 function tooSmall(min) {
   const controls =
-    'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], ' +
+    'a[href], button, input:not([type=hidden]), select, textarea, summary, audio[controls], ' +
+    '[role=button], ' +
     '[role=tab], [role=radio], [role=checkbox], [role=switch], [tabindex]:not([tabindex="-1"])';
   const found = [];
   for (const element of document.querySelectorAll(controls)) {
@@ -158,12 +163,45 @@ function tooSmall(min) {
   return found;
 }
 
-/** States behind a tap, where the screen has one that needs no data of its own. */
-async function behindATap(page, path) {
+/**
+ * States behind a tap, one after the other: after each `yield` the screen is measured again
+ * under the name given.
+ */
+async function* behindTaps(page, path, who) {
   if (path === '/mushaf/78') {
-    await page.locator('.mushaf-word').nth(3).click();
+    // A word of an āya: the basmala before a sūra has a sheet too, but is not recited to send.
+    await page.locator('[data-word^="hafs:"] > .mushaf-word').first().click();
     await page.getByRole('dialog').waitFor();
-    return 'a word’s sheet';
+    yield 'a word’s sheet';
+    // Signed in, the sheet offers to recite the āya: consent, recording, the take to send.
+    // The browser is given a microphone that hears a test tone (see the launch below).
+    const record = page.locator('.word-sheet button:has(.record-dot)');
+    if (who && (await record.count()) > 0) {
+      await record.click();
+      const panel = page.locator('.record-panel');
+      await panel.waitFor();
+      // The panel first asks whose ḥalaqa the take could go to; what it shows settles then.
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(300);
+      yield 'before recording';
+      // Consent is asked once per device; then the button that starts is the same one.
+      const consent = panel.locator('button.btn-primary:not(.record-button)');
+      if ((await consent.count()) > 0) {
+        await consent.click();
+        await page.waitForTimeout(250);
+        yield 'ready to record';
+      }
+      // Who has no ḥalaqa to recite to is told so, and has nothing to record.
+      if ((await panel.locator('.record-button').count()) === 0) return;
+      await panel.locator('.record-button').click();
+      await panel.locator('.recording-now').waitFor();
+      yield 'recording';
+      await page.waitForTimeout(1200);
+      await panel.locator('.btn-primary').click();
+      await panel.locator('audio').waitFor();
+      yield 'a take to send';
+    }
+    return;
   }
   // What a screen folds away (a student's entries in the log, an original under its
   // translation) is opened, one after the other, as opening one can show another.
@@ -176,22 +214,42 @@ async function behindATap(page, path) {
     await page.waitForTimeout(250);
     opened += 1;
   }
-  if (opened > 0) return 'everything unfolded';
+  if (opened > 0) yield 'everything unfolded';
+  // A teacher's spoken note on a recitation: while it records, and the note to keep or drop.
+  const voiceNote = page.locator('main [role="group"] > .record-button').first();
+  if (path.startsWith('/halaqa/') && (await voiceNote.count()) > 0) {
+    // The recorder that is started, by the label it is named by: the recitation it belongs
+    // to has a player of its own, and a recitation reviewed before can have a note already.
+    const named = await voiceNote.locator('xpath=..').getAttribute('aria-labelledby');
+    const recorder = page.locator(`main [role="group"][aria-labelledby="${named}"]`);
+    await voiceNote.click();
+    await recorder.locator('.recording-now').waitFor();
+    yield 'a spoken note recording';
+    await page.waitForTimeout(1200);
+    await recorder.locator('.recording-now + .btn-primary').click();
+    await recorder.locator('audio').waitFor();
+    yield 'a spoken note recorded';
+  }
   if (path.includes('/spiel/') || path.endsWith('/test') || path.endsWith('/quiz')) {
     // The first thing a game offers: its start, or its first answer.
     const first = page.locator('main button:not([disabled])').first();
-    if ((await first.count()) === 0) return null;
+    if ((await first.count()) === 0) return;
     await first.click();
     await page.waitForTimeout(300);
-    return 'after the first tap';
+    yield 'after the first tap';
   }
-  return null;
 }
 
-const browser = await chromium.launch();
+// A microphone without one: Chromium hears a test tone and grants the page's request itself.
+const browser = await chromium.launch({
+  args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+});
 const findings = new Map();
 let screens = 0;
+// With TARGETS_LIST set, every screen and state measured is named, to see what was reached.
+const list = Boolean(process.env.TARGETS_LIST);
 const note = (where, items) => {
+  if (list) console.log(`measured: ${where}`);
   for (const item of items) {
     const key = `${item.what} "${item.text}" ${item.size}`;
     findings.set(key, (findings.get(key) ?? new Set()).add(where));
@@ -222,8 +280,7 @@ for (const [who, paths] of [
       await page.waitForTimeout(400);
       note(where, await page.evaluate(tooSmall, MIN));
       screens += 1;
-      const state = await behindATap(page, path);
-      if (state) {
+      for await (const state of behindTaps(page, path, who)) {
         note(`${where}, ${state}`, await page.evaluate(tooSmall, MIN));
         screens += 1;
       }
