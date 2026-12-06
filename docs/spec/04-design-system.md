@@ -174,7 +174,9 @@ Touch targets (2026-12-01) have both a reason and a measure:
   the muṣḥaf is a word in a line of text and exempt in the same way.
 - The measure, by hand: `apps/web/scripts/targets.mjs` opens every screen on a phone in a
   browser, signed out and in each role, in German and Arabic, with a word's sheet open, a game
-  in play and what a screen folds away unfolded, and lists what can be tapped and is smaller.
+  in play, what a screen folds away unfolded, and a recitation and a teacher's spoken note
+  while they are recorded and once they are (2026-12-06; Chromium makes up the microphone),
+  and lists what can be tapped and is smaller, the player of a recording included.
   Signed in, it answers for the api with sample data (`targets-data.json`: a ḥalaqa with
   members, assignments, recordings with and without a review, the ʿarḍ log, the rules a
   student struggles with, the admin's people and audit log), so the screens are measured with
