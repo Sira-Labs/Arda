@@ -37,12 +37,12 @@ preceding word as `after` marks per script.
 
 ### Nūn sākina and tanwīn — the letter after decides
 
-| Rule          | Arabic   | Meaning           | Letters after                 | Count | Ghunna                              |
-| ------------- | -------- | ----------------- | ----------------------------- | ----- | ----------------------------------- |
-| Iẓhār (ḥalqī) | إِظْهَار | pronounce clearly | ء ه ع ح غ خ                   | 6     | no                                  |
-| Idghām        | إِدْغَام | merge             | ي ر م ل و ن (_yarmalūn_)      | 6     | with ي ن م و (_yanmū_), without ل ر |
-| Iqlāb         | إِقْلَاب | turn into mīm     | ب                             | 1     | yes                                 |
-| Ikhfāʾ        | إِخْفَاء | hide              | ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك | 15    | yes                                 |
+| Rule          | Arabic | Meaning           | Letters after                 | Count | Ghunna                              |
+| ------------- | ------ | ----------------- | ----------------------------- | ----- | ----------------------------------- |
+| Iẓhār (ḥalqī) | إِظْهَار  | pronounce clearly | ء ه ع ح غ خ                   | 6     | no                                  |
+| Idghām        | إِدْغَام  | merge             | ي ر م ل و ن (_yarmalūn_)      | 6     | with ي ن م و (_yanmū_), without ل ر |
+| Iqlāb         | إِقْلَاب  | turn into mīm     | ب                             | 1     | yes                                 |
+| Ikhfāʾ        | إِخْفَاء  | hide              | ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك | 15    | yes                                 |
 
 **Invariant (test):** 6 + 6 + 1 + 15 = 28; each of the 28 letters (hamza standing for alif)
 belongs to exactly one rule. Mnemonic for ikhfāʾ: the first letters of _ṣif dhā thanā kam jāda shakhṣun
@@ -87,14 +87,14 @@ Every example of the sheet is a fixture `{ text, wordKey?, expectedRule, all? }`
 `packages/tajweed/test/sheet.fixtures.ts`; `detect(text)` must return exactly `all` (every
 rule in the example, in reading order) or, when it is absent, only `expectedRule`. E.g.:
 
-| Example                                                                                | Rule                            |
-| -------------------------------------------------------------------------------------- | ------------------------------- |
+| Example                                               | Rule                            |
+| ----------------------------------------------------- | ------------------------------- |
 | مَنْ آمَنَ, مِنْ هَادٍ, أَنْعَمْتَ, عَلِيمٌ حَكِيمٌ, مِنْ غَائِبَةٍ, وَالْمُنْخَنِقَةُ | iẓhār                           |
-| مَنْ يَقُولُ, مِنْ نُورٍ, مِنْ مَاءٍ, مِنْ وَالٍ                                       | idghām with ghunna              |
-| مِنْ لَدُنْهُ, غَفُورٌ رَحِيمٌ                                                         | idghām without ghunna           |
-| مِنْ بَعْدِ, سَمِيعٌ بَصِيرٌ, زَوْجٍ بَهِيجٍ                                           | iqlāb                           |
-| مِنْ تَابَ, مِنْ ثَمَرَةٍ, مَنْ جَاءَ, مِنْ دِيَارِهِمْ, نَفْسٍ ذَائِقَةٍ, مِنْكُمْ    | ikhfāʾ                          |
-| تَرْمِيهِمْ بِحِجَارَةٍ / لَكُمْ مَا / عَلَيْهِمْ سَلَامٌ                              | ikhfāʾ / idghām / iẓhār shafawī |
+| مَنْ يَقُولُ, مِنْ نُورٍ, مِنْ مَاءٍ, مِنْ وَالٍ                       | idghām with ghunna              |
+| مِنْ لَدُنْهُ, غَفُورٌ رَحِيمٌ                                    | idghām without ghunna           |
+| مِنْ بَعْدِ, سَمِيعٌ بَصِيرٌ, زَوْجٍ بَهِيجٍ                           | iqlāb                           |
+| مِنْ تَابَ, مِنْ ثَمَرَةٍ, مَنْ جَاءَ, مِنْ دِيَارِهِمْ, نَفْسٍ ذَائِقَةٍ, مِنْكُمْ   | ikhfāʾ                          |
+| تَرْمِيهِمْ بِحِجَارَةٍ / لَكُمْ مَا / عَلَيْهِمْ سَلَامٌ                   | ikhfāʾ / idghām / iẓhār shafawī |
 
 ## 4a. Examples beyond the sheet (units 3–7, draft)
 
@@ -104,30 +104,30 @@ qalqala, madd, tafkhīm or waqf. `UNIT_EXAMPLES` in `@arda/tajweed` adds real wo
 checks every word key against the Tanzil text in the packs, and the engine test checks the
 rule. Drafts until the sheikh has reviewed them.
 
-| Rule                | Examples (word key of the first word)                                                                                                        |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ghunna (shadda)     | إِنَّ (103:2:1), النَّاسِ (114:1:4), ثُمَّ (102:4:1), عَمَّ (78:1:1)                                                                         |
-| Ikhfāʾ shafawī      | وَمَا هُمْ بِمُؤْمِنِينَ (2:8:9)                                                                                                             |
-| Idghām shafawī      | كَمْ مِنْ فِئَةٍ (2:249:49)                                                                                                                  |
-| Iẓhār shafawī       | أَلَمْ تَرَ (105:1:1)                                                                                                                        |
-| Qalqala (ق ط ب ج د) | قَدْ أَفْلَحَ (87:14:1), أَطْعَمَهُمْ (106:4:2), الْأَبْتَرُ (108:3:4), النَّجْدَيْنِ (90:10:2), خَلَقْنَا (90:4:2)                          |
-| Madd ṭabīʿī         | الرَّحْمَٰنِ (1:1:3), الدِّينِ (1:4:3), سَيَعْلَمُونَ (78:4:2), سِرَاجًا (78:13:2)                                                           |
-| Madd muttaṣil       | جَآءَ (110:1:2), السَّمَآءُ (82:1:2), جَزَآءً (78:26:1), حَدَآئِقَ (78:32:1)                                                                 |
-| Madd munfaṣil       | إِنَّآ أَعْطَيْنَاكَ (108:1:1), بِمَآ أُنْزِلَ (2:4:3), لَآ أُقْسِمُ (90:1:1), فِيٓ أَيِّ (82:8:1)                                           |
-| Madd lāzim          | الضَّآلِّينَ (1:7:9), الطَّآمَّةُ (79:34:3), الصَّآخَّةُ (80:33:3), دَآبَّةٍ (2:164:33)                                                      |
+| Rule                | Examples (word key of the first word)                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Ghunna (shadda)     | إِنَّ (103:2:1), النَّاسِ (114:1:4), ثُمَّ (102:4:1), عَمَّ (78:1:1)                                                         |
+| Ikhfāʾ shafawī      | وَمَا هُمْ بِمُؤْمِنِينَ (2:8:9)                                                                                           |
+| Idghām shafawī      | كَمْ مِنْ فِئَةٍ (2:249:49)                                                                                             |
+| Iẓhār shafawī       | أَلَمْ تَرَ (105:1:1)                                                                                                 |
+| Qalqala (ق ط ب ج د) | قَدْ أَفْلَحَ (87:14:1), أَطْعَمَهُمْ (106:4:2), الْأَبْتَرُ (108:3:4), النَّجْدَيْنِ (90:10:2), خَلَقْنَا (90:4:2)                         |
+| Madd ṭabīʿī         | الرَّحْمَٰنِ (1:1:3), الدِّينِ (1:4:3), سَيَعْلَمُونَ (78:4:2), سِرَاجًا (78:13:2)                                                 |
+| Madd muttaṣil       | جَآءَ (110:1:2), السَّمَآءُ (82:1:2), جَزَآءً (78:26:1), حَدَآئِقَ (78:32:1)                                                  |
+| Madd munfaṣil       | إِنَّآ أَعْطَيْنَاكَ (108:1:1), بِمَآ أُنْزِلَ (2:4:3), لَآ أُقْسِمُ (90:1:1), فِيٓ أَيِّ (82:8:1)                                        |
+| Madd lāzim          | الضَّآلِّينَ (1:7:9), الطَّآمَّةُ (79:34:3), الصَّآخَّةُ (80:33:3), دَآبَّةٍ (2:164:33)                                             |
 | Tafkhīm (letters)   | خَلَقَ (96:1:5), الصَّمَدُ (112:2:2), وَالضُّحَى (93:1:1), الْغَٰشِيَةِ (88:1:4), وَالطَّارِقِ (86:1:2), قُلْ (112:1:1), الْعَظِيمِ (78:2:3) |
-| Lām of Allāh, heavy | نَصْرُ اللَّهِ (110:1:3), إِنَّ اللَّهَ (2:20:20), رَسُولُ اللَّهِ (91:13:3), اللَّهُ الصَّمَدُ (112:2:1)                                    |
-| Lām of Allāh, light | بِسْمِ اللَّهِ (1:1:1), الْحَمْدُ لِلَّهِ (1:2:1), دِينِ اللَّهِ (110:2:5), بِاللَّهِ (2:8:6)                                                |
-| Rāʾ, heavy          | رَبِّ (1:2:3), مَرْيَمَ (2:87:12), ارْجِعِي (89:28:1), مِرْصَادًا (78:21:4)                                                                  |
-| Rāʾ, light          | رِزْقًا (2:22:16), فِرْعَوْنَ (79:17:3), فَذَكِّرْ (87:9:1), وَالْفَجْرِ (89:1:1)                                                            |
-| Waqf: sukūn         | أَحَدٌ (112:1:4), الْفَلَقِ (113:1:4), لَهَبٍ (111:3:4), عَلَقٍ (96:2:4)                                                                     |
-| Waqf: madd al-ʿiwaḍ | أَوْتَادًا (78:7:2), سُبَاتًا (78:9:3), لِبَاسًا (78:10:3), أَفْوَاجًا (110:2:7)                                                             |
-| Waqf: tāʾ marbūṭa   | الْقَارِعَةُ (101:1:1), الْبَيِّنَةُ (98:1:12), الْحُطَمَةُ (104:5:4), الْمُوقَدَةُ (104:6:3)                                                |
-| Madd ʿāriḍ          | الرَّحِيمِ (1:1:4), الْعَٰلَمِينَ (1:2:4), نَسْتَعِينُ (1:5:4), الْمُسْتَقِيمَ (1:6:3)                                                       |
-| Madd līn            | قُرَيْشٍ (106:1:2), وَالصَّيْفِ (106:2:4), الْبَيْتِ (106:3:4), خَوْفٍ (106:4:7)                                                             |
-| Ibtidāʾ: fatḥa      | الْحَمْدُ (1:2:1), الَّذِي (78:3:1), النَّجْمُ (86:3:1), النَّارِ (85:5:1)                                                                   |
-| Ibtidāʾ: ḍamma      | ادْعُ (2:68:2), اعْبُدُوا (2:21:3), اسْكُنْ (2:35:3), ادْخُلُوا (2:58:3)                                                                     |
-| Ibtidāʾ: kasra      | اقْرَأْ (96:1:1), اهْدِنَا (1:6:1), اذْهَبْ (79:17:1)                                                                                        |
+| Lām of Allāh, heavy | نَصْرُ اللَّهِ (110:1:3), إِنَّ اللَّهَ (2:20:20), رَسُولُ اللَّهِ (91:13:3), اللَّهُ الصَّمَدُ (112:2:1)                                 |
+| Lām of Allāh, light | بِسْمِ اللَّهِ (1:1:1), الْحَمْدُ لِلَّهِ (1:2:1), دِينِ اللَّهِ (110:2:5), بِاللَّهِ (2:8:6)                                           |
+| Rāʾ, heavy          | رَبِّ (1:2:3), مَرْيَمَ (2:87:12), ارْجِعِي (89:28:1), مِرْصَادًا (78:21:4)                                                    |
+| Rāʾ, light          | رِزْقًا (2:22:16), فِرْعَوْنَ (79:17:3), فَذَكِّرْ (87:9:1), وَالْفَجْرِ (89:1:1)                                                  |
+| Waqf: sukūn         | أَحَدٌ (112:1:4), الْفَلَقِ (113:1:4), لَهَبٍ (111:3:4), عَلَقٍ (96:2:4)                                                      |
+| Waqf: madd al-ʿiwaḍ | أَوْتَادًا (78:7:2), سُبَاتًا (78:9:3), لِبَاسًا (78:10:3), أَفْوَاجًا (110:2:7)                                               |
+| Waqf: tāʾ marbūṭa   | الْقَارِعَةُ (101:1:1), الْبَيِّنَةُ (98:1:12), الْحُطَمَةُ (104:5:4), الْمُوقَدَةُ (104:6:3)                                         |
+| Madd ʿāriḍ          | الرَّحِيمِ (1:1:4), الْعَٰلَمِينَ (1:2:4), نَسْتَعِينُ (1:5:4), الْمُسْتَقِيمَ (1:6:3)                                                |
+| Madd līn            | قُرَيْشٍ (106:1:2), وَالصَّيْفِ (106:2:4), الْبَيْتِ (106:3:4), خَوْفٍ (106:4:7)                                                 |
+| Ibtidāʾ: fatḥa      | الْحَمْدُ (1:2:1), الَّذِي (78:3:1), النَّجْمُ (86:3:1), النَّارِ (85:5:1)                                                     |
+| Ibtidāʾ: ḍamma      | ادْعُ (2:68:2), اعْبُدُوا (2:21:3), اسْكُنْ (2:35:3), ادْخُلُوا (2:58:3)                                                    |
+| Ibtidāʾ: kasra      | اقْرَأْ (96:1:1), اهْدِنَا (1:6:1), اذْهَبْ (79:17:1)                                                                     |
 
 ## 4b. Madd (unit 5, engine)
 
@@ -137,12 +137,12 @@ maqṣūra) after fatḥa, wāw after ḍamma, yāʾ (ʿUthmānī ى) after kasr
 its own, or a letter with a long-vowel sign (small alif, small wāw or yāʾ). What is read after
 it decides (Ḥafṣ by way of ash-Shāṭibiyya, counts in `RULES[id].counts`):
 
-| Rule          | After the madd letter                                    | Counts | Example                         |
-| ------------- | -------------------------------------------------------- | ------ | ------------------------------- |
-| Madd ṭabīʿī   | nothing that lengthens it                                | 2      | قَالَ, فِيهِ, يَقُولُونَ        |
-| Madd muttaṣil | a hamza in the same word                                 | 4–5    | ٱلسَّمَآءِ, جَآءَ               |
+| Rule          | After the madd letter                                    | Counts | Example             |
+| ------------- | -------------------------------------------------------- | ------ | ------------------- |
+| Madd ṭabīʿī   | nothing that lengthens it                                | 2      | قَالَ, فِيهِ, يَقُولُونَ    |
+| Madd muttaṣil | a hamza in the same word                                 | 4–5    | ٱلسَّمَآءِ, جَآءَ         |
 | Madd munfaṣil | a hamza starting the next word                           | 4–5    | بِمَآ أُنزِلَ, فِىٓ أَنفُسِكُمْ |
-| Madd lāzim    | a shadda or sukūn in the same word (with the madda sign) | 6      | ٱلضَّآلِّينَ, ٱلْحَآقَّةُ       |
+| Madd lāzim    | a shadda or sukūn in the same word (with the madda sign) | 6      | ٱلضَّآلِّينَ, ٱلْحَآقَّةُ     |
 
 - The vocative yā and the hā of attention are written joined to the next word but are words of
   their own: يَٰٓأَيُّهَا, هَٰٓؤُلَآءِ, يَٰٓـَٔادَمُ are munfaṣil (ḥukmī).
@@ -164,12 +164,12 @@ read joined (waṣl), in Ḥafṣ by way of ash-Shāṭibiyya. Each occurrence s
 the cards and the game's feedback. The muṣḥaf does not colour them (cpfair has no such
 category), so its legend leaves the family out; the cards of unit 6 do.
 
-| Rule              | Heavy                                                                                                 | Light                                 |
-| ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| The seven letters | خ ص ض غ ط ق ظ (istiʿlāʾ, خُصَّ ضَغْطٍ قِظْ): always                                                   | –                                     |
-| Lām of Allāh      | after fatḥa or ḍamma (قَالَ ٱللَّهُ, رَسُولُ ٱللَّهِ), at the start of reading                        | after kasra (بِسْمِ ٱللَّهِ, لِلَّهِ) |
-| Rāʾ with a vowel  | with fatḥa or ḍamma (رَبِّ, خَيْرٌ)                                                                   | with kasra (رِجَالٌ)                  |
-| Rāʾ sākina        | after fatḥa or ḍamma (مَرْيَمَ), after hamzat al-waṣl (ٱرْجِعِىٓ), before a heavy letter (مِرْصَادًا) | after kasra (فِرْعَوْنَ)              |
+| Rule              | Heavy                                                                                     | Light                       |
+| ----------------- | ----------------------------------------------------------------------------------------- | --------------------------- |
+| The seven letters | خ ص ض غ ط ق ظ (istiʿlāʾ, خُصَّ ضَغْطٍ قِظْ): always                                               | –                           |
+| Lām of Allāh      | after fatḥa or ḍamma (قَالَ ٱللَّهُ, رَسُولُ ٱللَّهِ), at the start of reading                       | after kasra (بِسْمِ ٱللَّهِ, لِلَّهِ) |
+| Rāʾ with a vowel  | with fatḥa or ḍamma (رَبِّ, خَيْرٌ)                                                             | with kasra (رِجَالٌ)           |
+| Rāʾ sākina        | after fatḥa or ḍamma (مَرْيَمَ), after hamzat al-waṣl (ٱرْجِعِىٓ), before a heavy letter (مِرْصَادًا) | after kasra (فِرْعَوْنَ)         |
 
 - The vowel before the lām of Allāh is the one heard: letters without a vowel of their own
   (alif waṣla, the lām of "al", madd letters, silent letters) are passed over (قَالُوا۟ ٱللَّهُ is
@@ -189,14 +189,14 @@ category), so its legend leaves the family out; the cards of unit 6 do.
 beginning (ibtidāʾ), in Ḥafṣ by way of ash-Shāṭibiyya. Joined readings of the same letter give
 way to the stop's: madd ʿāriḍ for ṭabīʿī, the rāʾ at a stop for its own vowel.
 
-| At the stop                 | The last word                                                                  | Example                              |
-| --------------------------- | ------------------------------------------------------------------------------ | ------------------------------------ |
-| Sukūn (`waqf-sukun`)        | the last vowel, tanwīn of ḍamma or kasra, and the ṣila of a hāʾ fall away      | أَحَدْ, بِهْ                         |
-| Madd al-ʿiwaḍ (`madd-iwad`) | fatḥatān (not on tāʾ marbūṭa) becomes a long ā, 2 counts                       | عَلِيمَا, هُدَى                      |
-| Tāʾ marbūṭa (`waqf-ha`)     | is read as a hāʾ sākina                                                        | رَحْمَهْ                             |
-| Madd ʿāriḍ (`madd-arid`)    | a madd letter before the last letter: 2, 4 or 6 counts, kept the same          | ٱلْعَٰلَمِينْ, نَسْتَعِينْ           |
-| Madd līn (`madd-lin`)       | wāw or yāʾ sākina after fatḥa before the last letter: 2, 4 or 6 counts         | قُرَيْشْ, خَوْفْ                     |
-| Qalqala                     | on a qalqala letter at the end, also with shadda                               | ٱلْفَلَقْ, ٱلْحَقّْ                  |
+| At the stop                 | The last word                                                                  | Example                 |
+| --------------------------- | ------------------------------------------------------------------------------ | ----------------------- |
+| Sukūn (`waqf-sukun`)        | the last vowel, tanwīn of ḍamma or kasra, and the ṣila of a hāʾ fall away      | أَحَدْ, بِهْ                 |
+| Madd al-ʿiwaḍ (`madd-iwad`) | fatḥatān (not on tāʾ marbūṭa) becomes a long ā, 2 counts                       | عَلِيمَا, هُدَى              |
+| Tāʾ marbūṭa (`waqf-ha`)     | is read as a hāʾ sākina                                                        | رَحْمَهْ                    |
+| Madd ʿāriḍ (`madd-arid`)    | a madd letter before the last letter: 2, 4 or 6 counts, kept the same          | ٱلْعَٰلَمِينْ, نَسْتَعِينْ         |
+| Madd līn (`madd-lin`)       | wāw or yāʾ sākina after fatḥa before the last letter: 2, 4 or 6 counts         | قُرَيْشْ, خَوْفْ               |
+| Qalqala                     | on a qalqala letter at the end, also with shadda                               | ٱلْفَلَقْ, ٱلْحَقّْ             |
 | Rāʾ                         | light after kasra or yāʾ sākina (one sākin letter between allowed), else heavy | حِجْرْ, خَبِيرْ / ٱلْقَدْرْ, غَفُورْ |
 
 - A word ending in a long vowel stays as it is (قَالُوا۟, ٱلضُّحَىٰ). A madd before a final hamza
@@ -225,18 +225,18 @@ Unit 8 teaches the riwāyāt by contrast with Ḥafṣ (ADR-0027). `RIWAYA_EXAMP
 `@arda/tajweed` holds Ḥafṣ words from the packs (keys checked by the tools test), who reads
 each differently and how; `changeMark` marks the place in the Ḥafṣ word.
 
-| Group | Change (`RiwayaChange`)          | Who                | What changes                                                         | Example (Ḥafṣ → spoken)             |
-| ----- | -------------------------------- | ------------------ | -------------------------------------------------------------------- | ----------------------------------- |
-| Madd  | separated madd (`madd-munfasil`) | Warsh              | 6 counts (Ḥafṣ 4 or 5)                                               | إِنَّآ أَعْطَيْنَاكَ (108:1)        |
-| Madd  | badal (`madd-badal`)             | Warsh              | a madd after a hamza 2, 4 or 6 counts (Ḥafṣ 2)                       | ءَامَنُوا (95:6)                    |
-| Hamza | naql                             | Warsh              | the hamza falls away, its vowel goes to the sākin before             | قَدْ أَفْلَحَ → قَدَ ٱفْلَحَ        |
-| Hamza | ibdāl                            | Warsh (and others) | a hamza sākina beginning the root becomes the madd letter            | مَأْكُولٍ → مَاكُولٍ                |
-| Sound | taqlīl                           | Warsh              | alif maqṣūra between fatḥa and kasra at the āya ends of eleven sūras | وَالضُّحَىٰ (93:1)                  |
-| Sound | thinner rāʾ (`ra-tarqiq`)        | Warsh              | rāʾ with fatḥa or ḍamma light after kasra or yāʾ sākina              | بَصِيرًا (84:15)                    |
-| Sound | heavier lām (`lam-taghliz`)      | Warsh              | lām with fatḥa heavy after ṣād, ṭāʾ or ẓāʾ with fatḥa or sukūn       | صَلَاتِهِمْ (107:5)                 |
-| Word  | other words (`word`)             | per word           | another word or form (farsh al-ḥurūf)                                | مَٰلِكِ → مَلِكِ, كُفُوًا → كُفُؤًا |
-| Word  | ṣila                             | Qālūn (may)        | a wāw after the mīm of the plural                                    | عَلَيْهِمْ → عَلَيْهِمُو            |
-| Word  | imāla                            | ad-Dūrī            | the ā of an-nās leans towards ē when it has kasra                    | النَّاسِ (114:1)                    |
+| Group | Change (`RiwayaChange`)          | Who                | What changes                                                         | Example (Ḥafṣ → spoken) |
+| ----- | -------------------------------- | ------------------ | -------------------------------------------------------------------- | ----------------------- |
+| Madd  | separated madd (`madd-munfasil`) | Warsh              | 6 counts (Ḥafṣ 4 or 5)                                               | إِنَّآ أَعْطَيْنَاكَ (108:1)     |
+| Madd  | badal (`madd-badal`)             | Warsh              | a madd after a hamza 2, 4 or 6 counts (Ḥafṣ 2)                       | ءَامَنُوا (95:6)           |
+| Hamza | naql                             | Warsh              | the hamza falls away, its vowel goes to the sākin before             | قَدْ أَفْلَحَ → قَدَ ٱفْلَحَ       |
+| Hamza | ibdāl                            | Warsh (and others) | a hamza sākina beginning the root becomes the madd letter            | مَأْكُولٍ → مَاكُولٍ           |
+| Sound | taqlīl                           | Warsh              | alif maqṣūra between fatḥa and kasra at the āya ends of eleven sūras | وَالضُّحَىٰ (93:1)           |
+| Sound | thinner rāʾ (`ra-tarqiq`)        | Warsh              | rāʾ with fatḥa or ḍamma light after kasra or yāʾ sākina              | بَصِيرًا (84:15)           |
+| Sound | heavier lām (`lam-taghliz`)      | Warsh              | lām with fatḥa heavy after ṣād, ṭāʾ or ẓāʾ with fatḥa or sukūn       | صَلَاتِهِمْ (107:5)          |
+| Word  | other words (`word`)             | per word           | another word or form (farsh al-ḥurūf)                                | مَٰلِكِ → مَلِكِ, كُفُوًا → كُفُؤًا  |
+| Word  | ṣila                             | Qālūn (may)        | a wāw after the mīm of the plural                                    | عَلَيْهِمْ → عَلَيْهِمُو          |
+| Word  | imāla                            | ad-Dūrī            | the ā of an-nās leans towards ē when it has kasra                    | النَّاسِ (114:1)           |
 
 - Eighteen examples: four per group, six words. What each riwāya reads follows
   ash-Shāṭibiyya as commonly taught; drafts until the sheikh has reviewed them.

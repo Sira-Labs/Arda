@@ -10,9 +10,7 @@ const COPYRIGHT = (year: number) =>
 
 describe('the Tanzil text', () => {
   it('reads āyāt and keeps the copyright block', () => {
-    const text = parseTanzil(
-      `1|1|بِسْمِ ٱللَّهِ\n112|1|قُلْ هُوَ\n\n${COPYRIGHT(2026)}\n`
-    );
+    const text = parseTanzil(`1|1|بِسْمِ ٱللَّهِ\n112|1|قُلْ هُوَ\n\n${COPYRIGHT(2026)}\n`);
     expect(text.ayat.get('112:1')).toBe('قُلْ هُوَ');
     expect(text.copyright).toContain('Tanzil Project');
   });
