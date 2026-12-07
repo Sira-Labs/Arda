@@ -62,9 +62,9 @@ describe('the DigitalKhatt IndoPak text', () => {
 
   it('refuses āyāt out of order and words without an end', () => {
     const heading = ['سُورَةُ البَقَرَةِ', 'بِسْمِ اللّٰهِ ۝'];
-    expect(() =>
-      parseIndopak(file([['سُورَةُ الفَاتِحَةِ', ...heading.slice(1)]]))
-    ).toThrow(/sūras/);
+    expect(() => parseIndopak(file([['سُورَةُ الفَاتِحَةِ', ...heading.slice(1)]]))).toThrow(
+      /sūras/
+    );
     expect(() =>
       parseIndopak(file([['سُورَةُ الفَاتِحَةِ', 'بِسْمِ ۝', 'اَلْحَمْدُ ۝٢']]), {
         partial: true,

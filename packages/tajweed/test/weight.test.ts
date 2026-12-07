@@ -21,11 +21,7 @@ describe('heavy and light letters (unit 6)', () => {
     expect(RULES.tafkhim.letters).toEqual(['خ', 'ص', 'ض', 'غ', 'ط', 'ق', 'ظ']);
     const text = 'ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ';
     const heavy = detect(text, { tafkhim: true }).filter((o) => o.rule === 'tafkhim');
-    expect(heavy.map((o) => text.slice(o.start, o.carrierEnd))).toEqual([
-      'صِّ',
-      'طَ',
-      'قِ',
-    ]);
+    expect(heavy.map((o) => text.slice(o.start, o.carrierEnd))).toEqual(['صِّ', 'طَ', 'قِ']);
   });
 
   it('read the lām of Allāh heavy after fatḥa or ḍamma, and at the start', () => {

@@ -94,12 +94,7 @@ describe('building a pack', () => {
     const sura = pack.suras[0]!;
     expect(sura.basmala?.map((w) => w.t).join(' ')).toBe(BASMALA);
     expect(sura.basmala?.[1]?.r).toEqual([[0, 1, 'hamzat_wasl']]);
-    expect(sura.ayat[0]!.words.map((w) => w.t)).toEqual([
-      'قُلْ',
-      'أَعُوذُ',
-      'بِرَبِّ',
-      'ٱلْفَلَقِ',
-    ]);
+    expect(sura.ayat[0]!.words.map((w) => w.t)).toEqual(['قُلْ', 'أَعُوذُ', 'بِرَبِّ', 'ٱلْفَلَقِ']);
     // The qalqala on ٱلْفَلَقِ moved with the basmala taken off: word 4, the qāf.
     const last = sura.ayat[0]!.words[3]!;
     expect(last.t.slice(last.r![0]![0], last.r![0]![1])).toBe('ق');
