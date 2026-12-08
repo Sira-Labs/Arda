@@ -16,7 +16,7 @@
 // slow, not a phone: the numbers order builds and are not a promise.
 
 // The functions handed to the page run in the browser.
-/* global window, document, localStorage, requestAnimationFrame */
+/* global window, document, requestAnimationFrame */
 /* global KeyboardEvent */
 import { createRequire } from 'node:module';
 

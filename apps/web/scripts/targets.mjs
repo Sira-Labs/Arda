@@ -27,7 +27,7 @@
 // word in a line of text. Exits 1 when it finds anything else.
 
 // The functions handed to the page run in the browser.
-/* global document, getComputedStyle, localStorage */
+/* global document, getComputedStyle */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
