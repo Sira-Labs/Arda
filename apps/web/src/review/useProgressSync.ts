@@ -84,9 +84,12 @@ export function useProgressSync(
   useEffect(() => {
     synced.current = null;
     if (!userId) return;
-    // Whose deck: another account's is dropped before anything is sent.
-    let dropped = latest.current.claim(userId);
-    if (dropped)
+    // Whose deck: another account's is dropped before anything is sent. Until the deck that
+    // replaces it has arrived here, the one at hand is still the other account's: it is
+    // remembered, and no request is built from it, however many go out meanwhile.
+    const before = latest.current.deck;
+    let others: ReviewState | null = latest.current.claim(userId) ? before : null;
+    if (others)
       log.info("another account signed in: the previous account's deck was dropped");
 
     let stopped = false;
@@ -104,9 +107,8 @@ export function useProgressSync(
         log.info('progress sync skipped: the deck belongs to another account now');
         return;
       }
-      // Until the replaced deck has rendered, the deck at hand is still the other account's.
-      const deck = dropped ? emptyState() : latest.current.deck;
-      dropped = false;
+      if (latest.current.deck !== others) others = null;
+      const deck = others ? emptyState() : latest.current.deck;
       const waiting = unsentEvents(deck).filter((event) => !confirmed.has(event.id));
       const payload: ProgressPayload = {
         cards: Object.values(deck.cards),
