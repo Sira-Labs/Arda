@@ -1,6 +1,6 @@
 import { passedUnits, type ActivityKind } from '@arda/engagement';
 import { RULES, WAQF_SIGNS, type WaqfSignId } from '@arda/tajweed';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LearningShell } from '@/components/LearningShell';
 import { TajweedText } from '@/components/TajweedText';
@@ -97,7 +97,8 @@ export function RuleQuiz({
   const [chosen, setChosen] = useState<AnswerId | null>(null);
   const [right, setRight] = useState(0);
   const [result, setResult] = useState<QuizResult | null>(null);
-  const started = useRef(clock());
+  // When the quiz was opened: read once, as the clock moves on with every render.
+  const [started] = useState(clock);
   const question = questions[index];
 
   const finish = (rightCount: number) => {
@@ -112,7 +113,7 @@ export function RuleQuiz({
       total: questions.length,
       missed: questions.length - rightCount,
       xp,
-      ...(timed ? { ms: clock() - started.current } : {}),
+      ...(timed ? { ms: clock() - started } : {}),
     };
     setResult(done);
     onDone?.(done);
@@ -142,7 +143,7 @@ export function RuleQuiz({
       <div className="stack" style={{ gap: 20 }}>
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <p className="eyebrow">{eyebrow}</p>
-          {timed && !result && <Clock since={started.current} clock={clock} />}
+          {timed && !result && <Clock since={started} clock={clock} />}
           {!result && questions.length > 0 && (
             <span className="muted">{m.games.progress(index + 1, questions.length)}</span>
           )}

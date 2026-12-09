@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage, useI18n } from '@/i18n/I18nProvider';
 import { formatMoment } from '@/modules/assignments/format';
 import type { ApiResult } from '@/services/api/request';
@@ -28,19 +28,19 @@ export function MyRecitations() {
 
   // Only the latest request may set the list: one asked for earlier (the first load, while
   // a stale remark already asks for a fresh list) must not put older answers back.
-  const [requests] = useState(() => ({ latest: 0 }));
+  const requests = useRef({ latest: 0 });
 
   const load = useCallback(async () => {
-    const request = ++requests.latest;
+    const request = ++requests.current.latest;
     const result = await client.myRecitations();
-    if (request !== requests.latest) return;
+    if (request !== requests.current.latest) return;
     if (result.ok) {
       setList(result.value.recordings);
       setFailure(null);
     } else {
       setFailure(result);
     }
-  }, [client, requests]);
+  }, [client]);
 
   useEffect(() => {
     if (me) void load();

@@ -69,7 +69,9 @@ export function HoldGhunna({
 
   // Whether the beat is heard is read at each beat: muting must not start the bar anew.
   const heard = useRef(audible);
-  heard.current = audible;
+  useEffect(() => {
+    heard.current = audible;
+  }, [audible]);
 
   // The beat runs while a try is open; it starts anew with each try and each tempo.
   useEffect(() => {

@@ -177,6 +177,37 @@ describe('progress sync (ADR-0022)', () => {
     expect(view.owner()).toBe(ME.id);
   });
 
+  it("sends none of another account's deck in a second request before the new deck arrives", async () => {
+    // The first answer says there is more of the log, so a second request follows at once.
+    // The deck that replaces the other account's has not reached the hook by then.
+    const yusufs = deckOf(card('yusufs', NOW));
+    let owner = 'u-yusuf';
+    const sent: { userId: string; cards: ReviewCard[] }[] = [];
+    const fetchImpl = vi.fn(async (_path: RequestInfo | URL, init?: RequestInit) => {
+      sent.push(JSON.parse(String(init?.body)) as (typeof sent)[number]);
+      return Response.json({
+        cards: [],
+        bestTimes: {},
+        events: [{ id: `e${sent.length}`, seq: sent.length }],
+        more: sent.length === 1,
+      });
+    }) as unknown as typeof fetch;
+    const review: Pick<Review, 'deck' | 'receive' | 'claim' | 'owns'> = {
+      deck: yusufs,
+      receive: () => undefined,
+      claim: (id) => {
+        const drop = owner !== id;
+        owner = id;
+        return drop;
+      },
+      owns: (id) => owner === id,
+    };
+    renderHook(() => useProgressSync(new AuthClient(fetchImpl), review, ME.id));
+    await waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent.map((request) => request.userId)).toEqual([ME.id, ME.id]);
+    expect(sent.map((request) => request.cards)).toEqual([[], []]);
+  });
+
   it('sends nothing once another tab has signed a different account in', async () => {
     vi.useFakeTimers({ now: NOW });
     const server = fakeAccount();
