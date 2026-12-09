@@ -150,6 +150,15 @@ describe('Halte die Ghunna', () => {
     expect(ticks).toHaveLength(heard);
     // Still shown.
     expect(document.querySelectorAll('.beat-dot[data-on]')).toHaveLength(1);
+
+    // Heard again, the bar goes on where it is: no first beat struck at once, and the
+    // next one (the first of a new bar, after the three unheard) comes on its time.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Takt hören' }));
+    expect(ticks).toHaveLength(heard);
+    act(() => vi.advanceTimersByTime(TEMPI.calm));
+    expect(ticks.slice(heard)).toEqual([true]);
+    act(() => vi.advanceTimersByTime(TEMPI.calm));
+    expect(ticks.slice(heard)).toEqual([true, false]);
   });
 
   it('says good for two counts, too short for one and too long for three, in words', () => {

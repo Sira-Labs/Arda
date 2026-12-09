@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { errorMessage, useI18n } from '@/i18n/I18nProvider';
 import type { Language } from '@/i18n/languages';
 import type { ApiResult } from '@/services/api/request';
@@ -51,15 +51,15 @@ export function AuditLog({
   const [failure, setFailure] = useState<Failure | null>(null);
   const [loading, setLoading] = useState(false);
   // Only the latest request may set the list: a page asked for before a refresh is dropped.
-  // One counter for the component's life (not a ref: the effect's cleanup advances it too).
-  const [requests] = useState(() => ({ latest: 0 }));
+  // One counter for the component's life, advanced by the effect's cleanup too.
+  const requests = useRef({ latest: 0 });
 
   const load = useCallback(
     async (before?: string) => {
-      const request = ++requests.latest;
+      const request = ++requests.current.latest;
       setLoading(true);
       const result = await client.adminAudit(before);
-      if (request !== requests.latest) return;
+      if (request !== requests.current.latest) return;
       setLoading(false);
       if (!result.ok) {
         if (result.code === 'second_factor_required') onNeedsCode();
@@ -72,17 +72,18 @@ export function AuditLog({
         before ? [...(list ?? []), ...result.value.entries] : result.value.entries
       );
     },
-    [client, onNeedsCode, requests]
+    [client, onNeedsCode]
   );
 
   useEffect(() => {
+    const counter = requests.current;
     void load();
     // Leaving (the code form replaces the log) drops the answer still on its way: it must
     // not ask for the code again after the page has confirmed it.
     return () => {
-      requests.latest++;
+      counter.latest++;
     };
-  }, [load, version, requests]);
+  }, [load, version]);
 
   const labels: Record<string, string> = t.actions;
   const roleName = (value: unknown): string =>

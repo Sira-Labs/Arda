@@ -71,8 +71,11 @@ export function useProgressSync(
   userId: string | null
 ) {
   // The latest deck and receiver, read by the timers without restarting them.
+  // Set after each render and before the effects below, which are the first to read it.
   const latest = useRef(review);
-  latest.current = review;
+  useEffect(() => {
+    latest.current = review;
+  });
   // What the account held after the last sync: an equal deck is not sent again.
   const synced = useRef<ReviewState | null>(null);
   // Sends the deck after a short pause; set while an account is signed in.
