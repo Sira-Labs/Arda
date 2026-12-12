@@ -874,6 +874,32 @@ describe('the due list', () => {
 describe('an empty review session', () => {
   afterEach(() => vi.useRealTimers());
 
+  it('says nothing is due when the only due card has no question any more', () => {
+    localStorage.setItem('arda.language', 'de');
+    const store = new MemoryReviewStore();
+    // A card kept from content that has since changed: its id names no question.
+    const card = {
+      ...letterQuestion('ب'),
+      kind: 'madd-length' as const,
+      id: 'madd-length:no-longer-there',
+    };
+    store.save({
+      cards: { [card.id]: { ...card, box: 2, due: 0, lapses: 1, updatedAt: 0 } },
+      bestTimes: {},
+    });
+    const { client } = fakeApi({});
+    render(
+      <Providers client={client}>
+        <ReviewProvider store={store} now={() => 1000}>
+          <MemoryRouter initialEntries={['/pfad/wiederholen']}>
+            <ReviewSession />
+          </MemoryRouter>
+        </ReviewProvider>
+      </Providers>
+    );
+    expect(screen.getByText('Gerade ist nichts fällig. Gut so!')).toBeInTheDocument();
+  });
+
   it('starts once a card falls due, without leaving the page', () => {
     vi.useFakeTimers();
     localStorage.setItem('arda.language', 'de');

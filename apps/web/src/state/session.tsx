@@ -64,8 +64,8 @@ export function SessionProvider({
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
 
-  const refresh = useCallback(async () => {
-    const result = await client.me();
+  /** Takes in the api's answer about who is signed in. */
+  const settle = useCallback((result: Awaited<ReturnType<AuthClient['me']>>) => {
     if (result.ok) {
       setMe(result.value);
       writeCache(result.value);
@@ -79,7 +79,8 @@ export function SessionProvider({
       });
     }
     setLoading(false);
-  }, [client]);
+  }, []);
+  const refresh = useCallback(async () => settle(await client.me()), [client, settle]);
 
   const signOut = useCallback(async () => {
     await client.signOut();
@@ -88,8 +89,8 @@ export function SessionProvider({
   }, [client]);
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    void client.me().then(settle);
+  }, [client, settle]);
 
   const value = useMemo(
     () => ({ me, loading, offline, refresh, signOut, client }),

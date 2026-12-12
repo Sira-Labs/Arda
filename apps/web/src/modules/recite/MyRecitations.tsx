@@ -22,43 +22,74 @@ export function MyRecitations() {
   const { m, language } = useI18n();
   const { me, client } = useSession();
   const waiting = useOutboxWaiting();
-  const [list, setList] = useState<OwnRecitation[] | null>(null);
-  const [failure, setFailure] = useState<Failure | null>(null);
+  // What was loaded, and for whom: another account never sees it.
+  const [held, setHeld] = useState<{
+    owner: string;
+    list: OwnRecitation[] | null;
+    failure: Failure | null;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
+  const owner = me?.id ?? null;
 
   // Only the latest request may set the list: one asked for earlier (the first load, while
   // a stale remark already asks for a fresh list) must not put older answers back.
   const requests = useRef({ latest: 0 });
 
-  const load = useCallback(async () => {
+  /** Asks for the list; `null` when a later request has been made meanwhile. */
+  const ask = useCallback(async () => {
     const request = ++requests.current.latest;
     const result = await client.myRecitations();
-    if (request !== requests.current.latest) return;
-    if (result.ok) {
-      setList(result.value.recordings);
-      setFailure(null);
-    } else {
-      setFailure(result);
-    }
+    return request === requests.current.latest ? result : null;
   }, [client]);
+  type Answer = NonNullable<Awaited<ReturnType<typeof ask>>>;
+  const take = useCallback((owner: string, result: Answer) => {
+    setHeld((before) =>
+      result.ok
+        ? { owner, list: result.value.recordings, failure: null }
+        : { owner, list: before?.owner === owner ? before.list : null, failure: result }
+    );
+  }, []);
+  // Who is signed in now, for answers that arrive later: asked for by one account, they are
+  // not kept once another has signed in (the request went out with that one's session).
+  const signedIn = useRef(owner);
+  useEffect(() => {
+    signedIn.current = owner;
+  }, [owner]);
+  const load = useCallback(async () => {
+    if (!owner || signedIn.current !== owner) return;
+    const result = await ask();
+    if (result && signedIn.current === owner) take(owner, result);
+  }, [owner, ask, take]);
 
   useEffect(() => {
-    if (me) void load();
-    else setList(null);
-    // A sent outbox take shows up here.
-  }, [me, load, waiting]);
+    if (!owner) return;
+    void ask().then((result) => {
+      if (result) take(owner, result);
+    });
+    // Also when the profile was read again, and when a sent outbox take shows up here.
+  }, [owner, me, ask, take, waiting]);
 
   const remove = async (id: string) => {
     setBusy(true);
     try {
       const result = await client.deleteRecitation(id);
-      if (result.ok) setList((current) => current?.filter((r) => r.id !== id) ?? null);
-      else setFailure(result);
+      // An answer that arrives after someone else signed in is not theirs to see.
+      setHeld((before) =>
+        before?.owner !== owner
+          ? before
+          : result.ok
+            ? { ...before, list: before.list?.filter((r) => r.id !== id) ?? null }
+            : { ...before, failure: result }
+      );
     } finally {
       setBusy(false);
     }
   };
 
+  // Signed out, or signed in as someone else since: nothing of it is shown.
+  const mine = owner && held?.owner === owner ? held : null;
+  const list = mine?.list ?? null;
+  const failure = mine?.failure ?? null;
   if (!me || (!list?.length && waiting === 0 && !failure)) return null;
   return (
     <section className="card stack" aria-labelledby="my-recitations">
