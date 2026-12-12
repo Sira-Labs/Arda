@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { questionOf, type Question } from '@/games/questions';
 import { useI18n } from '@/i18n/I18nProvider';
 import { useReview } from '@/review/ReviewProvider';
@@ -21,13 +21,11 @@ export function ReviewSession() {
   const [questions, setQuestions] = useState<Question[]>(build);
 
   // Opened with nothing due, the session starts as soon as a card falls due; a round in
-  // progress keeps its questions.
-  useEffect(() => {
-    if (questions.length === 0 && review.due.length > 0) {
-      setQuestions(questionsOf(review.due));
-      setRound((value) => value + 1);
-    }
-  }, [questions.length, review.due]);
+  // progress keeps its questions. Set while rendering, so no screen without them is drawn.
+  if (questions.length === 0 && review.due.length > 0) {
+    setQuestions(questionsOf(review.due));
+    setRound((value) => value + 1);
+  }
   return (
     <RuleQuiz
       activity="review"

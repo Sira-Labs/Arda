@@ -21,7 +21,7 @@ export default tseslint.config(
     },
     rules: {
       // The plugin's recommended rules, by name: with version 7 they include the React
-      // Compiler's. One of those the code does not meet yet (set-state-in-effect: 18
+      // Compiler's. One of those the code does not meet yet (set-state-in-effect: 13
       // places, screens and hooks that load in an effect); it is switched on with the
       // change that meets it (sprint plan, "Lint: the React Compiler's rules"), not here.
       'react-hooks/rules-of-hooks': 'error',
