@@ -43,8 +43,11 @@ export function useOpenAssignments() {
     };
   }, [client, me]);
 
+  const owner = me?.id;
   const mark = useCallback(
     async (assignment: StudentAssignment, done: boolean) => {
+      // An answer that arrives after someone else signed in is not theirs to see.
+      const own = (before: Held | null) => (before?.owner === owner ? before : null);
       setBusy(true);
       try {
         const result = await client.markAssignment(
@@ -53,26 +56,27 @@ export function useOpenAssignments() {
           done
         );
         if (!result.ok) {
-          setHeld((before) => before && { ...before, failure: result });
+          setHeld((before) => (own(before) ? { ...before!, failure: result } : before));
           return;
         }
         const doneAt = done ? new Date().toISOString() : null;
-        setHeld(
-          (before) =>
-            before && {
-              ...before,
-              failure: null,
-              assignments:
-                before.assignments?.map((a) =>
-                  a.id === assignment.id ? { ...a, doneAt } : a
-                ) ?? null,
-            }
+        setHeld((before) =>
+          own(before)
+            ? {
+                ...before!,
+                failure: null,
+                assignments:
+                  before!.assignments?.map((a) =>
+                    a.id === assignment.id ? { ...a, doneAt } : a
+                  ) ?? null,
+              }
+            : before
         );
       } finally {
         setBusy(false);
       }
     },
-    [client]
+    [client, owner]
   );
 
   // Signed out, or signed in as someone else since: nothing of it is shown.

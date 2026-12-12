@@ -49,10 +49,16 @@ export function MyRecitations() {
         : { owner, list: before?.owner === owner ? before.list : null, failure: result }
     );
   }, []);
+  // Who is signed in now, for answers that arrive later: asked for by one account, they are
+  // not kept once another has signed in (the request went out with that one's session).
+  const signedIn = useRef(owner);
+  useEffect(() => {
+    signedIn.current = owner;
+  }, [owner]);
   const load = useCallback(async () => {
-    if (!owner) return;
+    if (!owner || signedIn.current !== owner) return;
     const result = await ask();
-    if (result) take(owner, result);
+    if (result && signedIn.current === owner) take(owner, result);
   }, [owner, ask, take]);
 
   useEffect(() => {
@@ -67,12 +73,13 @@ export function MyRecitations() {
     setBusy(true);
     try {
       const result = await client.deleteRecitation(id);
-      setHeld(
-        (before) =>
-          before &&
-          (result.ok
+      // An answer that arrives after someone else signed in is not theirs to see.
+      setHeld((before) =>
+        before?.owner !== owner
+          ? before
+          : result.ok
             ? { ...before, list: before.list?.filter((r) => r.id !== id) ?? null }
-            : { ...before, failure: result })
+            : { ...before, failure: result }
       );
     } finally {
       setBusy(false);
