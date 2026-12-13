@@ -24,20 +24,20 @@ export function RecordingQueue({ halaqaId }: { halaqaId: string }) {
   const [failure, setFailure] = useState<Failure | null>(null);
 
   const load = useCallback(
-    async (before?: string) => {
-      const result = await client.recitationQueue(halaqaId, before);
-      if (!result.ok) {
-        setFailure(result);
-        return;
-      }
-      setFailure(null);
-      setMore(result.value.more);
-      setList((current) =>
-        before
-          ? [...(current ?? []), ...result.value.recordings]
-          : result.value.recordings
-      );
-    },
+    (before?: string) =>
+      client.recitationQueue(halaqaId, before).then((result) => {
+        if (!result.ok) {
+          setFailure(result);
+          return;
+        }
+        setFailure(null);
+        setMore(result.value.more);
+        setList((current) =>
+          before
+            ? [...(current ?? []), ...result.value.recordings]
+            : result.value.recordings
+        );
+      }),
     [client, halaqaId]
   );
 

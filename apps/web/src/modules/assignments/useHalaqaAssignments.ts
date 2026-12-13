@@ -26,16 +26,17 @@ export function useHalaqaAssignments(halaqaId: string) {
   const [failure, setFailure] = useState<Failure | null>(null);
   const latest = useRef(0);
 
-  const load = useCallback(async () => {
+  const load = useCallback(() => {
     const version = ++latest.current;
-    const result = await client.assignments(halaqaId);
-    if (version !== latest.current) return;
-    if (result.ok) {
-      setPage(result.value);
-      setFailure(null);
-    } else {
-      setFailure(result);
-    }
+    return client.assignments(halaqaId).then((result) => {
+      if (version !== latest.current) return;
+      if (result.ok) {
+        setPage(result.value);
+        setFailure(null);
+      } else {
+        setFailure(result);
+      }
+    });
   }, [client, halaqaId]);
 
   const loadOlder = useCallback(async () => {

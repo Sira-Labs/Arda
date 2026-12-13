@@ -49,41 +49,52 @@ export function AuditLog({
   const [entries, setEntries] = useState<AuditEntry[] | null>(null);
   const [next, setNext] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
-  const [loading, setLoading] = useState(false);
+  // A page asked for by a button, and the `version` whose list is shown: until the list of
+  // the version at hand is here, the buttons wait as they do while a page is fetched.
+  const [busy, setBusy] = useState(false);
+  const [shownFor, setShownFor] = useState<number | null>(null);
+  const loading = busy || shownFor !== version;
   // Only the latest request may set the list: a page asked for before a refresh is dropped.
   // One counter for the component's life, advanced by the effect's cleanup too.
   const requests = useRef({ latest: 0 });
 
-  const load = useCallback(
-    async (before?: string) => {
+  /** Asks for a page; the answer counts only while no later request has been made. */
+  const ask = useCallback(
+    (before?: string) => {
       const request = ++requests.current.latest;
-      setLoading(true);
-      const result = await client.adminAudit(before);
-      if (request !== requests.current.latest) return;
-      setLoading(false);
-      if (!result.ok) {
-        if (result.code === 'second_factor_required') onNeedsCode();
-        else setFailure(result);
-        return;
-      }
-      setFailure(null);
-      setNext(result.value.next);
-      setEntries((list) =>
-        before ? [...(list ?? []), ...result.value.entries] : result.value.entries
-      );
+      return client.adminAudit(before).then((result) => {
+        if (request !== requests.current.latest) return;
+        setBusy(false);
+        setShownFor(version);
+        if (!result.ok) {
+          if (result.code === 'second_factor_required') onNeedsCode();
+          else setFailure(result);
+          return;
+        }
+        setFailure(null);
+        setNext(result.value.next);
+        setEntries((list) =>
+          before ? [...(list ?? []), ...result.value.entries] : result.value.entries
+        );
+      });
     },
-    [client, onNeedsCode]
+    [client, onNeedsCode, version]
   );
+  /** A page asked for by a button. */
+  const load = (before?: string) => {
+    setBusy(true);
+    return ask(before);
+  };
 
   useEffect(() => {
     const counter = requests.current;
-    void load();
+    void ask();
     // Leaving (the code form replaces the log) drops the answer still on its way: it must
     // not ask for the code again after the page has confirmed it.
     return () => {
       counter.latest++;
     };
-  }, [load, version]);
+  }, [ask]);
 
   const labels: Record<string, string> = t.actions;
   const roleName = (value: unknown): string =>
