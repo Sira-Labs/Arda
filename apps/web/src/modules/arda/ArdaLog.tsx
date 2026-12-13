@@ -34,15 +34,18 @@ export function ArdaLog({
   // Bumped after a change, so an open history reloads.
   const [version, setVersion] = useState(0);
 
-  const load = useCallback(async () => {
-    const result = await client.ardaSummary(halaqaId);
-    if (result.ok) {
-      setSummary(result.value.summary);
-      setFailure(null);
-    } else {
-      setFailure(errorMessage(m, result));
-    }
-  }, [client, halaqaId, m]);
+  const load = useCallback(
+    () =>
+      client.ardaSummary(halaqaId).then((result) => {
+        if (result.ok) {
+          setSummary(result.value.summary);
+          setFailure(null);
+        } else {
+          setFailure(errorMessage(m, result));
+        }
+      }),
+    [client, halaqaId, m]
+  );
 
   useEffect(() => {
     void load();
@@ -193,18 +196,18 @@ function History({
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(
-    async (before?: string) => {
-      const result = await client.ardaEntries(halaqaId, studentId, before);
-      if (!result.ok) {
-        setFailure(errorMessage(m, result));
-        return;
-      }
-      setFailure(null);
-      setMore(result.value.more);
-      setEntries((current) =>
-        before ? [...(current ?? []), ...result.value.entries] : result.value.entries
-      );
-    },
+    (before?: string) =>
+      client.ardaEntries(halaqaId, studentId, before).then((result) => {
+        if (!result.ok) {
+          setFailure(errorMessage(m, result));
+          return;
+        }
+        setFailure(null);
+        setMore(result.value.more);
+        setEntries((current) =>
+          before ? [...(current ?? []), ...result.value.entries] : result.value.entries
+        );
+      }),
     [client, halaqaId, studentId, m]
   );
 

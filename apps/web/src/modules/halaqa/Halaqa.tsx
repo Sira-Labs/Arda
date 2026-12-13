@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { errorMessage, useI18n } from '@/i18n/I18nProvider';
 import type { ApiResult } from '@/services/api/request';
-import type { HalaqaMember, HalaqaView } from '@/services/auth';
+import type { AuthClient, HalaqaMember, HalaqaView } from '@/services/auth';
 import { useSession } from '@/state/session';
 import { HalaqaAssignments } from '@/modules/assignments/HalaqaAssignments';
 import { ArdaLog } from '@/modules/arda/ArdaLog';
@@ -30,21 +30,32 @@ export function Halaqa() {
   // Only the latest load may set the page: an older answer (another id) is dropped.
   const latest = useRef(0);
 
-  const load = useCallback(async () => {
+  /** Takes in the api's answer about the ḥalaqa. */
+  const settle = useCallback(
+    (result: Awaited<ReturnType<AuthClient['halaqa']>>) => {
+      if (result.ok) {
+        setView(result.value);
+        setError(null);
+      } else {
+        // Not a member and not there look the same, so nobody learns which ḥalaqāt exist.
+        setView(null);
+        setError(
+          errorMessage(
+            m,
+            result.status === 403 ? { ...result, code: 'not_found' } : result
+          )
+        );
+      }
+    },
+    [m]
+  );
+  /** Asks for the ḥalaqa; the answer counts only while no later request has been made. */
+  const load = useCallback(() => {
     const version = ++latest.current;
-    const result = await client.halaqa(id);
-    if (version !== latest.current) return;
-    if (result.ok) {
-      setView(result.value);
-      setError(null);
-    } else {
-      // Not a member and not there look the same, so nobody learns which ḥalaqāt exist.
-      setView(null);
-      setError(
-        errorMessage(m, result.status === 403 ? { ...result, code: 'not_found' } : result)
-      );
-    }
-  }, [client, id, m]);
+    return client.halaqa(id).then((result) => {
+      if (version === latest.current) settle(result);
+    });
+  }, [client, id, settle]);
 
   useEffect(() => {
     if (me) void load();

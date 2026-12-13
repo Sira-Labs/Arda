@@ -43,21 +43,22 @@ export function Admin() {
   const pending = useRef<{ user: AdminUser; update: Change } | null>(null);
 
   const load = useCallback(
-    async (text: string, cursor?: string) => {
+    (text: string, cursor?: string) => {
       const request = ++latest.current;
-      const result = await client.adminUsers(text, cursor);
-      if (request !== latest.current) return;
-      if (!result.ok) {
-        if (result.code === 'second_factor_required') setNeedsCode(true);
-        else setFailure(result);
-        return;
-      }
-      setNeedsCode(false);
-      setFailure(null);
-      setNext(result.value.next);
-      setUsers((list) =>
-        cursor ? [...(list ?? []), ...result.value.users] : result.value.users
-      );
+      return client.adminUsers(text, cursor).then((result) => {
+        if (request !== latest.current) return;
+        if (!result.ok) {
+          if (result.code === 'second_factor_required') setNeedsCode(true);
+          else setFailure(result);
+          return;
+        }
+        setNeedsCode(false);
+        setFailure(null);
+        setNext(result.value.next);
+        setUsers((list) =>
+          cursor ? [...(list ?? []), ...result.value.users] : result.value.users
+        );
+      });
     },
     [client]
   );

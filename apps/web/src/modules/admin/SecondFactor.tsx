@@ -21,11 +21,14 @@ export function SecondFactor({ onConfirmed }: { onConfirmed?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<Failure | null>(null);
 
-  const load = useCallback(async () => {
-    const result = await client.secondFactor();
-    if (result.ok) setStatus(result.value);
-    else setFailure(result);
-  }, [client]);
+  const load = useCallback(
+    () =>
+      client.secondFactor().then((result) => {
+        if (result.ok) setStatus(result.value);
+        else setFailure(result);
+      }),
+    [client]
+  );
 
   useEffect(() => {
     void load();

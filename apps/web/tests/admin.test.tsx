@@ -350,6 +350,45 @@ describe('the audit log on the admin page (spec A4)', () => {
     expect(calls.filter((c) => c.path.startsWith('/api/v1/admin/audit'))).toHaveLength(3);
   });
 
+  it('lets no older page be asked for while the list is read again after a change', async () => {
+    let changed = false;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    renderAt(
+      '/verwaltung',
+      {
+        'GET /api/v1/admin/users': Response.json({ users: [SELF, SHEIKH], next: null }),
+        'GET /api/v1/admin/audit': async () => {
+          if (changed) await held;
+          return Response.json({
+            entries: changed ? [ROLE_CHANGE, entry('4', {})] : [entry('4', {})],
+            next: '4',
+          });
+        },
+        [`PATCH /api/v1/admin/users/${SHEIKH.id}`]: () => {
+          changed = true;
+          return Response.json({ ...SHEIKH, role: 'teacher' });
+        },
+      },
+      ADMIN
+    );
+    const user = userEvent.setup();
+    const region = within(await log());
+    const older = () => region.getByRole('button', { name: 'Weitere laden' });
+    await waitFor(() => expect(older()).toBeEnabled());
+
+    const row = (await screen.findByText('Sheikh Ahmad')).closest('li')!;
+    await user.selectOptions(
+      within(row).getByRole('combobox', { name: 'Rolle' }),
+      'teacher'
+    );
+    // The list with the new entry is on its way: a page appended now would be lost to it.
+    await waitFor(() => expect(older()).toBeDisabled());
+    release();
+    expect(await region.findByText('Rolle geändert')).toBeInTheDocument();
+    await waitFor(() => expect(older()).toBeEnabled());
+  });
+
   it('says so when it is empty, and offers another try when it cannot be loaded', async () => {
     let fails = true;
     renderAt(
