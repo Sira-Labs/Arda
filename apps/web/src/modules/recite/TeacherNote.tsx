@@ -34,16 +34,29 @@ export function TeacherNote({
   const { m, language } = useI18n();
   const { client } = useSession();
   const foreign = noteLanguage !== null && noteLanguage !== language;
-  const [shown, setShown] = useState<Shown>({ kind: 'original' });
-  const [open, setOpen] = useState(false);
+  // What is shown belongs to one answer in one language: for another, his words as written
+  // and nothing unfolded, without waiting for an effect to clear what was there.
+  const key = [recordingId, reviewedAt, language, note].join('\u0000');
+  const [held, setHeld] = useState<{ key: string; shown: Shown; open: boolean }>({
+    key,
+    shown: { kind: 'original' },
+    open: false,
+  });
+  const mine =
+    held.key === key ? held : { key, shown: { kind: 'original' } as Shown, open: false };
+  const { shown, open } = mine;
   // The later answers already reported, so one of them asks for the list only once.
   const reported = useRef(new Set<string>());
 
   useEffect(() => {
-    setShown({ kind: 'original' });
-    setOpen(false);
     if (!foreign) return;
     let current = true;
+    const setShown = (next: Shown) =>
+      setHeld((before) => ({
+        key,
+        shown: next,
+        open: before.key === key ? before.open : false,
+      }));
     void client.translateNote(recordingId, language).then((result) => {
       if (!current) return;
       if (!result.ok) return setShown({ kind: 'unavailable' });
@@ -67,7 +80,7 @@ export function TeacherNote({
       current = false;
     };
     // The answer itself is part of the key: a new one is translated anew.
-  }, [client, recordingId, note, reviewedAt, language, foreign, onStale]);
+  }, [client, recordingId, reviewedAt, language, foreign, onStale, key]);
 
   const original = (
     <span dir="auto" lang={noteLanguage ?? undefined}>
@@ -101,7 +114,13 @@ export function TeacherNote({
             type="button"
             aria-expanded={open}
             aria-controls={originalId}
-            onClick={() => setOpen((value) => !value)}
+            onClick={() =>
+              setHeld((before) =>
+                before.key === key
+                  ? { ...before, open: !before.open }
+                  : { key, shown: { kind: 'original' }, open: true }
+              )
+            }
           >
             {open ? m.recite.hideOriginal : m.recite.showOriginal}
           </button>

@@ -57,23 +57,24 @@ export function Join() {
   const { m } = useI18n();
   const location = useLocation();
   const navigate = useNavigate();
-  const [token, setToken] = useState<string | null>(null);
-  const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
+  const inLink = location.hash.slice(1);
+  const fromLink = TOKEN.test(inLink) ? inLink : null;
+  // The token of the link, or the one kept from before signing in. A link opened while the
+  // page is shown replaces it at once, while rendering.
+  const [token, setToken] = useState<string | null>(() => fromLink ?? remembered());
+  if (fromLink && fromLink !== token) setToken(fromLink);
+  const [loaded, setPhase] = useState<Phase>({ kind: 'loading' });
+  // Signed in without a link: nothing to ask the api, the page says so.
+  const phase: Phase = !loading && me && !token ? { kind: 'missing' } : loaded;
 
   useEffect(() => {
-    const fromLink = location.hash.slice(1);
-    if (TOKEN.test(fromLink)) {
-      remember(fromLink);
-      navigate('/beitreten', { replace: true });
-      setToken(fromLink);
-    } else {
-      setToken(remembered());
-    }
-  }, [location.hash, navigate]);
+    if (!fromLink) return;
+    remember(fromLink);
+    navigate('/beitreten', { replace: true });
+  }, [fromLink, navigate]);
 
   useEffect(() => {
-    if (loading || !me) return;
-    if (!token) return setPhase({ kind: 'missing' });
+    if (loading || !me || !token) return;
     void client.previewInvite(token).then((result) => {
       if (result.ok) setPhase({ kind: 'preview', halaqa: result.value.halaqa });
       else {

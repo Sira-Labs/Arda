@@ -114,6 +114,55 @@ describe('joining by invite link (T1)', () => {
     expect(localStorage.getItem('arda.invite')).toBeNull();
   });
 
+  it('asks for the link when someone signed in comes without one', async () => {
+    const { calls } = renderAt('/beitreten', {}, STUDENT);
+    expect(
+      await screen.findByText(
+        'Öffne den Einladungslink deines Sheikhs oder scanne seinen QR-Code.'
+      )
+    ).toBeInTheDocument();
+    expect(calls.some((c) => c.path.includes('/invites/'))).toBe(false);
+  });
+
+  it('takes a second link opened while the page is shown', async () => {
+    const second = 'ZyXwVuTsRqPoNmLkJiHgFeDcBa543210';
+    const api = fakeApi(
+      {
+        ...NO_ASSIGNMENTS,
+        '/api/v1/halaqat/invites/preview': Response.json({
+          halaqa: {
+            halaqaId: HALAQA,
+            name: 'Juzʾ ʿAmma',
+            oneToOne: false,
+            teacherName: 'Sheikh Ahmad',
+          },
+        }),
+      },
+      STUDENT
+    );
+    render(
+      <Providers client={api.client}>
+        <MemoryRouter initialEntries={[`/beitreten#${TOKEN}`]}>
+          <Routes>
+            <Route path="/beitreten" element={<Join />} />
+          </Routes>
+          <Where />
+          <Link to={`/beitreten#${second}`}>another link</Link>
+        </MemoryRouter>
+      </Providers>
+    );
+    const previews = () =>
+      api.calls
+        .filter((c) => c.path === '/api/v1/halaqat/invites/preview')
+        .map((c) => (c.body as { token: string }).token);
+    await waitFor(() => expect(previews()).toEqual([TOKEN]));
+    await userEvent.click(screen.getByRole('link', { name: 'another link' }));
+    await waitFor(() => expect(previews()).toEqual([TOKEN, second]));
+    // The new token is kept for after signing in, and is out of the address bar again.
+    expect(JSON.parse(localStorage.getItem('arda.invite')!).token).toBe(second);
+    expect(screen.getByTestId('where')).toHaveTextContent(/^\/beitreten$/);
+  });
+
   it('says so when the link has expired', async () => {
     renderAt(
       `/beitreten#${TOKEN}`,
