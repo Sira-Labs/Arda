@@ -20,10 +20,9 @@ export default tseslint.config(
       'react-hooks': reactHooks,
     },
     rules: {
-      // The plugin's recommended rules, by name: with version 7 they include the React
-      // Compiler's. One of those the code does not meet yet (set-state-in-effect: 5
-      // places that reset state when something changes); it is switched on with the
-      // change that meets it (sprint plan, "Lint: the React Compiler's rules"), not here.
+      // The plugin's recommended rules, by name and with its own severities: with version 7
+      // they include the React Compiler's. Named one by one, so a rule a later version adds
+      // is switched on here with the code that meets it.
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       'react-hooks/static-components': 'error',
@@ -33,6 +32,7 @@ export default tseslint.config(
       'react-hooks/immutability': 'error',
       'react-hooks/globals': 'error',
       'react-hooks/refs': 'error',
+      'react-hooks/set-state-in-effect': 'error',
       'react-hooks/error-boundaries': 'error',
       'react-hooks/purity': 'error',
       'react-hooks/set-state-in-render': 'error',

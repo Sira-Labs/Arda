@@ -10,7 +10,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -73,32 +72,38 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const wanted = initialLanguage();
     return catalogOf(wanted) ? wanted : DEFAULT_LANGUAGE;
   });
-  // The latest language asked for: a catalog that arrives after a newer choice is not shown.
-  const asked = useRef(0);
-  /** Shows a language: at once when its catalog is here, else as soon as it has arrived. */
-  const show = useCallback((next: Language) => {
-    const request = ++asked.current;
-    if (catalogOf(next)) return setShown(next);
-    // A catalog that cannot be fetched leaves the language as it is (logged by the loader).
-    void loadCatalog(next).then(
-      () => {
-        if (asked.current === request) setShown(next);
-      },
-      () => undefined
-    );
-  }, []);
-  useEffect(() => {
-    const wanted = initialLanguage();
-    if (!catalogOf(wanted)) show(wanted);
-  }, [show]);
+  // The latest language asked for; `null` once it could not be fetched, which leaves the
+  // language as it is. Only this one is ever shown next: the catalog of an earlier choice
+  // that arrives late changes nothing.
+  const [wanted, setWanted] = useState<Language | null>(initialLanguage);
+  // Counts the catalogs that arrived, to look again at what can be shown.
+  const [, setArrived] = useState(0);
 
-  // The account's language wins once known; a first sign-in adopts this device's choice.
+  // The account's language wins once known. Taken while rendering when the profile changes,
+  // also when it is the language shown already: a choice still on its way must not arrive
+  // after the account has spoken.
+  const account = me ? `${me.id}\u0000${me.language ?? ''}` : null;
+  const [heard, setHeard] = useState<string | null>(null);
+  if (account !== heard) {
+    setHeard(account);
+    if (me?.language) setWanted(me.language);
+  }
+  if (wanted && wanted !== language && catalogOf(wanted)) setShown(wanted);
+
+  useEffect(() => {
+    if (!wanted || catalogOf(wanted)) return;
+    void loadCatalog(wanted).then(
+      () => setArrived((count) => count + 1),
+      // A catalog that cannot be fetched leaves the language as it is (logged by the loader).
+      () => setWanted((current) => (current === wanted ? null : current))
+    );
+  }, [wanted]);
+
+  // The account's language is kept on this device; a first sign-in adopts this device's
+  // choice.
   useEffect(() => {
     if (!me) return;
     if (me.language) {
-      // Also when it is the language shown already: a choice still on its way must not
-      // arrive after the account has spoken.
-      show(me.language);
       store(me.language);
     } else {
       // What this device chose, which may still be loading, not what is shown meanwhile.
@@ -115,7 +120,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const setLanguage = useCallback(
     (next: Language) => {
-      show(next);
+      setWanted(next);
       store(next);
       if (me) {
         void client.saveLanguage(next).then((result) => {
@@ -123,7 +128,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         });
       }
     },
-    [client, me, show]
+    [client, me]
   );
 
   const value = useMemo(
