@@ -319,6 +319,39 @@ describe('Halte die Ghunna', () => {
     expect(screen.getAllByText('gut').length).toBeGreaterThan(0);
   });
 
+  it('leaves a hold to the pointer that began it, and no later hold to that pointer', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Los' }));
+    const refuse = () => {
+      throw new DOMException('No active pointer with the given id', 'NotFoundError');
+    };
+    // A second finger on the button while the first holds does not take the hold over.
+    button().setPointerCapture = refuse;
+    fireEvent.pointerDown(button(), { pointerId: 7 });
+    now += TEMPI.calm;
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Halten …' }), {
+      pointerId: 8,
+    });
+    fireEvent.pointerUp(screen.getByRole('button', { name: 'Halten …' }), {
+      pointerId: 8,
+    });
+    expect(screen.getByRole('button', { name: 'Halten …' })).toBeInTheDocument();
+    now += TEMPI.calm;
+    fireEvent.pointerUp(document.body, { pointerId: 7 });
+    expect(screen.queryByRole('button', { name: 'Halten …' })).toBeNull();
+    expect(screen.getByText('gut')).toBeInTheDocument();
+
+    // The next hold is by keyboard: the pointer of the hold before has no say in it.
+    onward();
+    fireEvent.keyDown(button(), { key: ' ' });
+    now += TEMPI.calm;
+    fireEvent.pointerUp(document.body, { pointerId: 7 });
+    expect(screen.getByRole('button', { name: 'Halten …' })).toBeInTheDocument();
+    now += TEMPI.calm;
+    fireEvent.keyUp(screen.getByRole('button', { name: 'Halten …' }), { key: ' ' });
+    expect(screen.queryByRole('button', { name: 'Halten …' })).toBeNull();
+  });
+
   it('is offered on the path under unit 3', async () => {
     vi.useRealTimers();
     mount();
