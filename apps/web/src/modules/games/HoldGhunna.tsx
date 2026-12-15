@@ -126,6 +126,22 @@ export function HoldGhunna({
     setOutcome({ verdict, counts });
   }, [word, clock, beatMs, review]);
 
+  // The pointer that holds. Its release ends the hold wherever it happens: the button hears
+  // it only while it has the capture, which the browser may have refused.
+  const pointer = useRef<number | null>(null);
+  useEffect(() => {
+    if (!holding) return;
+    const end = (event: PointerEvent) => {
+      if (event.pointerId === pointer.current) release();
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    return () => {
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+    };
+  }, [holding, release]);
+
   const next = () => {
     setOutcome(null);
     if (index + 1 < words.length) return setIndex(index + 1);
@@ -223,7 +239,9 @@ export function HoldGhunna({
                 onPointerDown={(event) => {
                   // Capturing keeps the hold when the finger slides off the button. It is
                   // refused for a pointer the browser does not know as pressed (a press
-                  // made by a script or an assistive tool): the hold counts all the same.
+                  // made by a script or an assistive tool): the hold counts all the same,
+                  // and ends where that pointer is released (see above).
+                  pointer.current = event.pointerId;
                   try {
                     event.currentTarget.setPointerCapture?.(event.pointerId);
                   } catch (error) {

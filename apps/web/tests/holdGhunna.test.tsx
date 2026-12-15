@@ -304,6 +304,19 @@ describe('Halte die Ghunna', () => {
     now += TEMPI.calm * 2;
     fireEvent.pointerUp(screen.getByRole('button', { name: 'Halten …' }));
     expect(screen.getByText('gut')).toBeInTheDocument();
+
+    // Without the capture the button does not hear a release beside it: the hold ends
+    // there all the same, and only for the pointer that holds.
+    onward();
+    button().setPointerCapture = refuse;
+    fireEvent.pointerDown(button(), { pointerId: 7 });
+    now += TEMPI.calm;
+    fireEvent.pointerUp(document.body, { pointerId: 8 });
+    expect(screen.getByRole('button', { name: 'Halten …' })).toBeInTheDocument();
+    now += TEMPI.calm;
+    fireEvent.pointerUp(document.body, { pointerId: 7 });
+    expect(screen.queryByRole('button', { name: 'Halten …' })).toBeNull();
+    expect(screen.getAllByText('gut').length).toBeGreaterThan(0);
   });
 
   it('is offered on the path under unit 3', async () => {
