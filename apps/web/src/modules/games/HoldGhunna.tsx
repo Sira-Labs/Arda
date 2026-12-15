@@ -16,6 +16,9 @@ import { useI18n } from '@/i18n/I18nProvider';
 import { useReview } from '@/review/ReviewProvider';
 import { segmentsOf } from '@/tajweed/segments';
 import { Results, type QuizResult } from './RuleQuiz';
+import { logger } from '@/services/logger';
+
+const log = logger.child('hold-ghunna');
 
 /** Beats in one bar of the practice beat: the first is marked, by eye and by ear. */
 const BAR = 4;
@@ -218,7 +221,14 @@ export function HoldGhunna({
                 data-holding={holding ? '' : undefined}
                 disabled={!running}
                 onPointerDown={(event) => {
-                  event.currentTarget.setPointerCapture?.(event.pointerId);
+                  // Capturing keeps the hold when the finger slides off the button. It is
+                  // refused for a pointer the browser does not know as pressed (a press
+                  // made by a script or an assistive tool): the hold counts all the same.
+                  try {
+                    event.currentTarget.setPointerCapture?.(event.pointerId);
+                  } catch (error) {
+                    log.debug('pointer not captured', { name: (error as Error).name });
+                  }
                   press();
                 }}
                 onPointerUp={release}

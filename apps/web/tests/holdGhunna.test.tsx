@@ -290,6 +290,22 @@ describe('Halte die Ghunna', () => {
     expect(screen.getByText(/Zu kurz/)).toBeInTheDocument();
   });
 
+  it('counts a hold also when the browser will not capture the pointer', () => {
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Los' }));
+    // A press the browser does not know as a pressed pointer (made by a script or an
+    // assistive tool): capturing it is refused with an exception.
+    const refuse = vi.fn(() => {
+      throw new DOMException('No active pointer with the given id', 'NotFoundError');
+    });
+    button().setPointerCapture = refuse;
+    fireEvent.pointerDown(button());
+    expect(refuse).toHaveBeenCalledTimes(1);
+    now += TEMPI.calm * 2;
+    fireEvent.pointerUp(screen.getByRole('button', { name: 'Halten …' }));
+    expect(screen.getByText('gut')).toBeInTheDocument();
+  });
+
   it('is offered on the path under unit 3', async () => {
     vi.useRealTimers();
     mount();
