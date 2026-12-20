@@ -4,7 +4,6 @@ import { logger } from '@/services/logger';
 import { reciterOf, recordingOf, useSpeed } from '../mushaf/reciters';
 import type { Timings } from '../mushaf/timings';
 import { PlayerContext } from '../mushaf/usePlayer';
-import { LAB_PAIRS, LAB_WORDS } from './words';
 
 const log = logger.child('lab-player');
 
@@ -21,22 +20,26 @@ export interface WordClip {
   end: number;
 }
 
-/** The lab's words by key, with where each really sounds. */
-const MEASURED = new Map(
-  [...LAB_WORDS, ...LAB_PAIRS.flatMap((pair) => pair.words)].map((w) => [w.key, w.clip])
-);
+/**
+ * Measured bounds by word key (`hafs:sura:aya:n`). The lab hands in its own (`clips.ts`); the
+ * rule cards play only their examples, so the lab's word list stays out of the first load.
+ */
+export type MeasuredClips = ReadonlyMap<string, readonly [number, number]>;
+
+const NO_CLIPS: MeasuredClips = new Map();
 
 /** The rule cards' examples by key (`hafs:sura:aya:from-to`), measured like the lab's words. */
 const EXAMPLES = new Map(Object.values(CARD_AUDIO).map((audio) => [audio.key, audio]));
 
 /**
- * The clip of `hafs:sura:aya:n` in the teaching recitation, when the word is timed alone: the
- * measured bounds of a lab word (its whole first and last sound), else its timing. A rule card
+ * The clip of `hafs:sura:aya:n` in the teaching recitation, when the word is timed alone: its
+ * bounds in `measured` (a lab word's whole first and last sound), else its timing. A rule card
  * example (`hafs:sura:aya:from-to`) is measured wherever in the Qurʾān it is, shipped or not.
  */
 export function clipOf(
   key: string,
-  timings: Timings | null | undefined
+  timings: Timings | null | undefined,
+  measured: MeasuredClips = NO_CLIPS
 ): WordClip | null {
   const example = EXAMPLES.get(key);
   if (example) {
@@ -52,7 +55,7 @@ export function clipOf(
   );
   const recording = recordingOf(LAB_RECITER, sura, aya);
   if (!segment || !recording) return null;
-  const [start, end] = MEASURED.get(key) ?? [segment[2], segment[3]];
+  const [start, end] = measured.get(key) ?? [segment[2], segment[3]];
   return { src: recording.src, start, end };
 }
 
@@ -71,9 +74,10 @@ function seek(audio: HTMLAudioElement, ms: number) {
  * Plays single words of the teaching recitation (spec F5): the āya's file from the word's
  * start to its end, at the chosen speed (shared with the muṣḥaf), one word or a few in turn
  * with a short pause. Uses the muṣḥaf player's audio and timings (PlayerContext), so tests
- * hand in a fake.
+ * hand in a fake. `measured` are the bounds of words measured in the sound, if the screen has
+ * any.
  */
-export function useWordPlayer() {
+export function useWordPlayer(measured: MeasuredClips = NO_CLIPS) {
   const deps = useContext(PlayerContext);
   const speed = Number(useSpeed());
   // undefined while loading, null when the timings cannot be had (offline).
@@ -84,8 +88,8 @@ export function useWordPlayer() {
   const end = useRef<number | null>(null);
   const queue = useRef<readonly string[]>([]);
   const gap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const latest = useRef({ timings, speed });
-  latest.current = { timings, speed };
+  const latest = useRef({ timings, speed, measured });
+  latest.current = { timings, speed, measured };
 
   useEffect(() => {
     let live = true;
@@ -107,7 +111,7 @@ export function useWordPlayer() {
   const start = useRef((_key: string): boolean => false);
   start.current = (key: string) => {
     const audio = audioRef.current;
-    const clip = clipOf(key, latest.current.timings);
+    const clip = clipOf(key, latest.current.timings, latest.current.measured);
     if (!audio || !clip) {
       log.debug('no clip for the word', { key });
       setFailed(true);

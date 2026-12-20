@@ -12,6 +12,8 @@ import { LetterPage } from '@/modules/lab/LetterPage';
 import { QUIZ_LETTERS } from '@/modules/lab/letters';
 import { QUIZ_KINDS, answersOf, labRound, labUnitTest } from '@/modules/lab/quiz';
 import { LAB_LETTERS } from '@/modules/lab/types';
+import { LAB_CLIPS } from '@/modules/lab/clips';
+import { clipOf } from '@/modules/lab/useWordPlayer';
 import { LAB_PAIRS, LAB_WORDS } from '@/modules/lab/words';
 import { resetSpeedForTests } from '@/modules/mushaf/reciters';
 import { chooseScript, resetScriptForTests } from '@/modules/mushaf/script';
@@ -432,6 +434,18 @@ describe('the letter lab (F5)', () => {
     expect(rules).toHaveTextContent('Mit Kasra ist Rāʾ leicht');
     expect(rules).toHaveTextContent('Entwurf – der Sheikh prüft noch');
     expect(screen.getByText('Takrīr').closest('li')).toHaveTextContent('vermeiden');
+  });
+
+  it('cuts a word at its timing, and at its measured bounds where the lab hands them in', () => {
+    // The rule cards share the player without the lab's word list (first load, spec 01 §6).
+    const [, , timedStart, timedEnd] = timings.ayat['87:1']![0]!;
+    const [start, end] = LAB_WORDS.find((w) => w.key === 'hafs:87:1:1')!.clip;
+    expect(clipOf('hafs:87:1:1', timings)).toMatchObject({
+      start: timedStart,
+      end: timedEnd,
+    });
+    expect(clipOf('hafs:87:1:1', timings, LAB_CLIPS)).toMatchObject({ start, end });
+    expect(LAB_CLIPS.size).toBeGreaterThanOrEqual(LAB_WORDS.length);
   });
 
   it('plays one word of the āya’s recording, from its start to its end, slowly', async () => {

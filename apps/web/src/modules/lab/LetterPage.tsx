@@ -10,6 +10,7 @@ import { ArabicRuns } from './ArabicRuns';
 import { DraftBadge } from './Lab';
 import { LETTERS, isLabLetter } from './letters';
 import type { LabLetterId, LabPair, LabWord } from './types';
+import { LAB_CLIPS } from './clips';
 import { useWordPlayer, type WordPlayer } from './useWordPlayer';
 import { WordText, whereOf } from './WordText';
 import { LAB_PAIRS, LAB_WORDS } from './words';
@@ -31,7 +32,7 @@ export function Letter({ id }: { id: LabLetterId }) {
   const t = m.lab;
   const letter = LETTERS[id];
   const texts = t.letters[id];
-  const player = useWordPlayer();
+  const player = useWordPlayer(LAB_CLIPS);
   const words = LAB_WORDS.filter((w) => w.letter === id);
   const pairs = LAB_PAIRS.filter((p) => p.letters.includes(id));
   const quiz = t.quiz[letter.quiz];

@@ -603,7 +603,7 @@ function PageAhead({
   const ref = useRef<HTMLDivElement>(null);
   // The copy stays until its fit is final: if a font is still loading, until the page has
   // been measured with it. Then the next neighbour, when the browser is idle again.
-  const next = useRef<() => void>();
+  const next = useRef<(() => void) | undefined>(undefined);
   useLineFit(ref, id, id, () => {
     next.current = whenIdle(onMeasured);
   });
