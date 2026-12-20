@@ -18,6 +18,7 @@ import {
   type LabQuestion,
 } from './quiz';
 import type { LabLetterId } from './types';
+import { LAB_CLIPS } from './clips';
 import { useWordPlayer, type WordPlayer } from './useWordPlayer';
 import { WordText } from './WordText';
 
@@ -115,7 +116,7 @@ function ListeningRound({
   back: ReactNode;
 }) {
   const { m } = useI18n();
-  const player = useWordPlayer();
+  const player = useWordPlayer(LAB_CLIPS);
   const [round, setRound] = useState(makeRound);
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<LabAnswer | null>(null);
