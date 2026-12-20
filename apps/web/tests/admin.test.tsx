@@ -272,7 +272,8 @@ describe('the audit log on the admin page (spec A4)', () => {
       },
       ADMIN
     );
-    const rows = within(await log()).getAllByRole('listitem');
+    // The section is drawn before its entries have arrived.
+    const rows = await within(await log()).findAllByRole('listitem');
     expect(rows).toHaveLength(7);
     // Admin and person both gone: the role change is still about someone.
     expect(within(rows[6]!).getByText('Betrifft')).toBeInTheDocument();
