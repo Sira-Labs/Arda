@@ -66,8 +66,13 @@ export class ClaudeTranslator implements Translator {
       throw error;
     }
     if (response.stop_reason === 'refusal') {
+      // `stop_details` describes every kind of stop; only a refusal has a category.
+      const details = response.stop_details;
       this.log?.warn(
-        { model: response.model, category: response.stop_details?.category ?? null },
+        {
+          model: response.model,
+          category: details?.type === 'refusal' ? details.category : null,
+        },
         'translate.refused'
       );
       return { ok: false, reason: 'refused' };
