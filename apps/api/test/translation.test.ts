@@ -1,3 +1,5 @@
+import { createServer, type IncomingHttpHeaders } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import Anthropic from '@anthropic-ai/sdk';
 import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -400,6 +402,105 @@ describe('ClaudeTranslator', () => {
     ).toEqual({ ok: false, reason: 'failed' });
     // The remark itself is never logged.
     expect(JSON.stringify(log.warn.mock.calls)).not.toContain('secret remark');
+  });
+
+  it('logs a refusal with its category, and with none when the stop says nothing of it', async () => {
+    const log = { warn: vi.fn() };
+    const named = client({
+      stop_reason: 'refusal',
+      stop_details: {
+        type: 'refusal',
+        category: 'cyber',
+        explanation: null,
+        fallback_credit_token: null,
+        fallback_has_prefill_claim: null,
+        recommended_model: null,
+        resumption: null,
+      },
+      content: [],
+    });
+    await new ClaudeTranslator(named.client, 'claude-opus-5-5', log).translate({
+      text: 'x',
+      from: null,
+      to: 'de',
+    });
+    const unnamed = client({ stop_reason: 'refusal', content: [] });
+    await new ClaudeTranslator(unnamed.client, 'claude-opus-5-5', log).translate({
+      text: 'x',
+      from: null,
+      to: 'de',
+    });
+    expect(log.warn.mock.calls).toEqual([
+      [{ model: 'claude-opus-5-5', category: 'cyber' }, 'translate.refused'],
+      [{ model: 'claude-opus-5-5', category: null }, 'translate.refused'],
+    ]);
+  });
+
+  it('speaks to the API as the SDK does: version, key, beta and body on the wire', async () => {
+    // The real SDK client against a local stand-in for the API: what a request carries is
+    // decided by the SDK's version, which the fake above cannot show.
+    const seen: { url?: string; headers?: IncomingHttpHeaders; body?: unknown } = {};
+    const server = createServer((request, response) => {
+      const chunks: Buffer[] = [];
+      request.on('data', (chunk: Buffer) => chunks.push(chunk));
+      request.on('end', () => {
+        seen.url = request.url;
+        seen.headers = request.headers;
+        seen.body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        response.writeHead(200, { 'content-type': 'application/json' });
+        response.end(
+          JSON.stringify({
+            id: 'msg_test',
+            type: 'message',
+            role: 'assistant',
+            model: 'claude-opus-5-5',
+            content: [{ type: 'text', text: 'Deine Ghunna war zu kurz.' }],
+            stop_reason: 'end_turn',
+            stop_sequence: null,
+            stop_details: null,
+            usage: { input_tokens: 1, output_tokens: 1 },
+          })
+        );
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const { port } = server.address() as AddressInfo;
+      const sdk = new Anthropic({
+        apiKey: 'not-a-real-key',
+        baseURL: `http://127.0.0.1:${port}`,
+      });
+      const result = await new ClaudeTranslator(sdk).translate({
+        text: 'Your ghunna was too short.',
+        from: 'en',
+        to: 'de',
+      });
+      expect(result).toEqual({ ok: true, text: 'Deine Ghunna war zu kurz.' });
+    } finally {
+      await new Promise((resolve) => server.close(resolve));
+    }
+    expect(seen.url).toBe('/v1/messages');
+    expect(seen.headers?.['anthropic-version']).toBe('2026-10-21');
+    expect(seen.headers?.authorization).toBe('Bearer not-a-real-key');
+    expect(seen.headers?.['x-api-key']).toBeUndefined();
+    expect(seen.headers?.['anthropic-beta']).toContain('server-side-fallback-2026-07-01');
+    expect(seen.body).toEqual({
+      model: 'claude-opus-5-5',
+      max_tokens: 2000,
+      fallbacks: 'default',
+      output_config: { effort: 'low' },
+      system: TRANSLATION_INSTRUCTIONS,
+      messages: [
+        {
+          role: 'user',
+          content: translationPrompt({
+            text: 'Your ghunna was too short.',
+            from: 'en',
+            to: 'de',
+          }),
+        },
+      ],
+    });
   });
 
   it('marks the remark as data and names both languages', () => {
