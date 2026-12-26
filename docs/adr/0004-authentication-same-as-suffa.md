@@ -82,3 +82,32 @@ the api image was published or anything deployed, and PR 57 restored the layout.
 with the image's own install (`npm ci --omit=dev --omit=optional --workspace @arda/api`) and a
 start of `dist/main.js`, not only with the tests. No `.trivyignore` entry was added.
 Suffa runs the same version and needs the same bump (port log).
+
+## Update 2026-12-26: Better Auth 1.7.31 (GHSA-q747-mqgr-4gh7)
+
+`npm audit` reports a high finding for `better-auth` up to 1.7.15: a phone number can be
+claimed before it is verified. ʿArḍa does not load the phone-number plugin (magic link,
+e-mail code, passkeys and TOTP only), so it was not affected; the bump clears the finding and
+takes the 24 patch releases since 1.7.7. `better-auth`, `@better-auth/passkey` and the root
+override of `@better-auth/core` are 1.7.31.
+
+Left to itself npm again nested the packages under `apps/api` and took a second, newer core
+(1.7.32) for the passkey plugin's peer. The lockfile was therefore built in the layout of the
+update above from the entries npm had resolved: the Better Auth packages at the top, one core,
+one `better-call` (1.4.6, the version `better-auth` names exactly), one `@better-auth/utils`
+(0.5.3; the second copy under `better-call` is gone, as every package now accepts the same
+one). npm keeps this lockfile as it is.
+
+Checked as the update above requires, and beyond it:
+
+- the image's own install in a scratch directory and a start of `dist/main.js` from it;
+- in a browser against that api behind the built web app: sign-in by the mailed link (a
+  second use of the link is refused), by the mailed code (a wrong code is refused), adding a
+  passkey with a virtual authenticator, signing out, and signing in with the passkey;
+- sessions across the bump, in both directions: a session made by 1.7.7 is accepted by 1.7.31
+  on the same database and secret, and one made by 1.7.31 by 1.7.7, so nobody is signed out
+  by the deploy or by rolling it back.
+
+`@simplewebauthn/browser` stays at 13: the passkey plugin's server half is
+`@simplewebauthn/server` 13 and the plugin itself asks for the browser half at `^13.3.0`. It
+moves when the plugin does. Suffa needs the same bump (port log).
