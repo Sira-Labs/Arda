@@ -17,11 +17,11 @@ const NAS = memorise(passagesOf(114)[0]!, Date.UTC(2027, 0, 2));
 
 function device({ online = true, room = true } = {}) {
   const kept = new Map<string, Response>();
-  const state = { online };
+  const state = { online, room };
   const cache: PackCache = {
     match: async (url) => kept.get(url)?.clone(),
     put: async (url, response) => {
-      if (!room) throw new DOMException('full', 'QuotaExceededError');
+      if (!state.room) throw new DOMException('full', 'QuotaExceededError');
       kept.set(url, response);
     },
     delete: async (url) => kept.delete(url),
@@ -99,8 +99,14 @@ describe('the texts for flight mode (ADR-0010)', () => {
   });
 
   it('does not promise flight mode when the text or the app was not kept', async () => {
-    show(device({ room: false }).deps);
+    const { deps, state, kept } = device({ room: false });
+    show(deps);
     expect(await screen.findByText('missing')).toBeInTheDocument();
+    // There is room again: the next try keeps it.
+    state.room = true;
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(await screen.findByText('ready')).toBeInTheDocument();
+    expect(kept.size).toBe(1);
   });
 
   it('nor while the app itself is not kept', async () => {

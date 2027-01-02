@@ -34,6 +34,23 @@ export function packOnce(
   return promise;
 }
 
+/**
+ * Whether the pack is kept for offline use. With `again`, one that was readable but found no room
+ * is fetched once more; it stays readable from memory whatever comes of that.
+ */
+export async function packKept(
+  entry: PackIndexEntry,
+  deps: PackLoaderDeps,
+  again: boolean
+): Promise<boolean> {
+  const first = await packOnce(entry, deps);
+  if (!first.ok || first.stored || !again) return first.ok && first.stored;
+  const second = await loadPack(entry, deps).catch(() => null);
+  if (!second?.ok || !second.stored) return false;
+  loaded.get(deps)?.set(keyOf(entry), Promise.resolve(second));
+  return true;
+}
+
 const keyOf = (entry: PackIndexEntry) => `${entry.id}@${entry.version}`;
 
 /** The pack, `null` while it loads; a failed load is tried again on the next mount. */

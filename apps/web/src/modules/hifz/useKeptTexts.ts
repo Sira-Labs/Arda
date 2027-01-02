@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from 'react';
 import type { PackIndexEntry } from '@arda/quran';
 import { entryFor } from '@/content/packs';
 import { useMushafScript } from '@/modules/mushaf/script';
-import { PackLoaderContext, packOnce } from '@/modules/mushaf/usePack';
+import { PackLoaderContext, packKept } from '@/modules/mushaf/usePack';
 import { useReview } from '@/review/ReviewProvider';
 import { runsInstalled } from '@/services/install';
 
@@ -48,10 +48,9 @@ export function useKeptTexts(): KeptTexts {
     };
     const wanted = deps.index.packs.filter((p) => files.split(' ').includes(p.file));
     const patience = setTimeout(() => settle('missing'), PATIENCE_MS);
-    void Promise.all(wanted.map((entry) => packOnce(entry, deps))).then(
-      async (results) => {
-        const texts = results.every((result) => result.ok && result.stored);
-        settle(texts && (await appKept()) ? 'ready' : 'missing');
+    void Promise.all(wanted.map((entry) => packKept(entry, deps, attempt > 0))).then(
+      async (kept) => {
+        settle(kept.every(Boolean) && (await appKept()) ? 'ready' : 'missing');
         clearTimeout(patience);
       }
     );
