@@ -355,7 +355,9 @@ without an account and follows the account to every device. The rating is the st
 never stands for the sheikh's judgement. **Acceptance:** with a juzʾ known, every passage comes
 back within about two weeks at the suggested ceiling; after any number of missed days the portion
 is no larger; a passage that could not be recited is back the next day, if the ceiling has room for it; the day's portion can be
-done in flight mode. Next: reciter audio for the portion, a daily reminder, progress over the
+done in flight mode, also when no passage was opened before; `/hifz` says whether the texts are on the
+device. The app can be installed from the browser on iOS and Android, and `/installieren` says how
+(ADR-0010, 2027-01-02). Next: reciter audio for the portion, a daily reminder, progress over the
 whole juzʾ, single passages of a long sūra.
 
 ### F10 — Apps for iOS and Android _(Could, ADR-0019)_

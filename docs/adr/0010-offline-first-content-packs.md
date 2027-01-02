@@ -34,3 +34,27 @@ needed, checks its SHA-256 and keeps it for offline use (S2.3). The index is par
 build, so the checksum a pack must match ships with the app itself (threat T6). Packs are kept
 in Cache Storage (`arda-packs-v1`), which holds whole files as they were served; IndexedDB is
 for data the app changes, such as progress.
+
+## Update 2027-01-02: on the home screen, and the words known by heart (story H2)
+
+- **Installing** is the browser's (spec F11): the manifest has an identity of its own (`id`), and
+  a shortcut to the day's portion. Chromium offers its dialog through `beforeinstallprompt`; the
+  app holds the offer back and shows one quiet card on Today. iOS has no such event, so the card
+  leads to the steps on `/installieren`. "Not now" is remembered on the device; the page stays
+  linked from `/hifz` and the account.
+- **Texts are kept before they are needed.** Until now a pack was downloaded when a passage was
+  first opened, so a juzʾ chosen just before a flight had no text on the plane. Now the packs of
+  everything known by heart, in the chosen script, are downloaded and checked as soon as it is
+  chosen or arrives from the account, and again when the network returns. Other packs still wait
+  until they are opened.
+- `/hifz` says whether it works in flight mode: only when the service worker has the app and its
+  fonts and every text needed is in Cache Storage.
+- **Storage** may be cleared by the browser when space runs short or a site is not used for a
+  while. The installed app asks for persistent storage (`navigator.storage.persist()`), which
+  WebKit grants a home-screen app by its own heuristics. A browser tab does not ask, because some
+  browsers show a dialog.
+- **An installed app can have storage of its own** (web.dev, "Installation"), so a guest's progress
+  may not come along. The page says so and recommends signing in, with the code from the mail: the
+  link opens the browser, not the app.
+
+Not covered: recitations are streamed and need a network (ADR-0011).

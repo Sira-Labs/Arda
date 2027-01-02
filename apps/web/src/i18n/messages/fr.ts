@@ -1089,7 +1089,38 @@ export const fr: Messages = {
     offline: 'Pas de connexion – réessaie dans un instant.',
     failed: 'Cela n’a pas marché. Réessaie, ou utilise un lien ou un code.',
   },
+  install: {
+    title: 'Installer ʿArḍa comme application',
+    intro:
+      'Avec sa propre icône et en plein écran, sans boutique. Ce que tu connais par cœur marche alors aussi en mode avion.',
+    install: 'Installer',
+    how: 'Comment faire',
+    notNow: 'Pas maintenant',
+    installed: 'Tu as déjà ʿArḍa comme application.',
+    ios: 'iPhone et iPad',
+    iosSteps: [
+      'Ouvre cette page dans Safari.',
+      'Touche « Partager ». Si tu ne le vois pas, il est dans le menu de la page.',
+      'Fais défiler et choisis « Sur l’écran d’accueil ».',
+      'Laisse « Ouvrir comme app web » activé et touche « Ajouter ».',
+    ],
+    android: 'Android',
+    androidSteps: [
+      'Ouvre cette page dans Chrome.',
+      'Touche le menu à trois points en haut.',
+      'Choisis « Installer et créer un raccourci », puis « Installer ».',
+    ],
+    progress: 'Ta progression',
+    progressHint:
+      'L’application installée peut démarrer vide, surtout sur iPhone. Connecte-toi ici et dans l’application, et tout est là. Dans l’application, saisis le code reçu par e-mail, car le lien ouvre le navigateur. Ouvre ensuite l’application une fois avec du réseau avant de l’utiliser en mode avion.',
+  },
   hifz: {
+    kept: {
+      saving: 'Enregistrement des textes pour le mode avion …',
+      ready: 'Marche aussi en mode avion : les textes sont sur cet appareil.',
+      missing:
+        'Pas encore enregistré pour le mode avion. Ouvre l’application un instant avec du réseau.',
+    },
     eyebrow: 'Par cœur',
     title: 'Révision du ḥifẓ',
     intro:

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { createBrowserRouter, RouterProvider, type RouteObject } from 'react-router-dom';
 import { AppShell } from '@/components/AppShell';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import { KeepTexts } from '@/modules/hifz/useKeptTexts';
 import { SignIn } from '@/modules/account/SignIn';
 import { Path } from '@/modules/path/Path';
 import { OutboxSender } from '@/modules/recite/OutboxSender';
@@ -112,6 +113,10 @@ const screens: RouteObject[] = [
         lazy: screen(() => import('@/modules/hifz/Recital'), 'Recital'),
       },
       {
+        path: '/installieren',
+        lazy: screen(() => import('@/modules/install/Install'), 'Install'),
+      },
+      {
         path: '/abzeichen',
         lazy: screen(() => import('@/modules/today/Badges'), 'Badges'),
       },
@@ -164,6 +169,7 @@ export function App() {
         <ReviewProvider>
           <OutboxSender />
           <ProgressSync />
+          <KeepTexts />
           <RouterProvider router={router} />
         </ReviewProvider>
       </I18nProvider>

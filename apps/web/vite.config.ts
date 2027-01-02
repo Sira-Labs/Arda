@@ -23,8 +23,18 @@ export default defineConfig({
         theme_color: '#10201b',
         background_color: '#f6f1e7',
         display: 'standalone',
+        // The app's identity, so that a later start page does not make it another app.
+        id: '/',
         start_url: '/',
         scope: '/',
+        // A long press on the icon (Android) opens the day's portion at once.
+        shortcuts: [
+          {
+            name: 'Ḥifẓ wiederholen',
+            url: '/hifz',
+            icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+        ],
         // The mark (docs/spec/04-design-system.md §11); the PNGs come from scripts/icons.mjs.
         icons: [
           { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' },

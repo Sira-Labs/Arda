@@ -4,8 +4,11 @@ import { registerSW } from 'virtual:pwa-register';
 import { App } from './App';
 import { initialLanguage } from './i18n/I18nProvider';
 import { loadCatalog } from './i18n/catalogs';
+import { watchInstall } from './services/install';
 import './styles/fonts.css';
 import './styles/global.css';
+
+watchInstall();
 
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root');

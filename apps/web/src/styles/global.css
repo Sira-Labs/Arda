@@ -113,12 +113,15 @@ label:has(> input[type='radio']) {
 .app-main {
   max-width: 960px;
   margin: 0 auto;
-  padding: 24px 16px calc(var(--nav-height) + 32px);
+  /* Full screen (installed), the page reaches under the notch and the home bar. */
+  padding: calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+    calc(var(--nav-height) + 32px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
 }
 .app-nav {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  left: calc(12px + env(safe-area-inset-left));
+  right: calc(12px + env(safe-area-inset-right));
   bottom: calc(12px + env(safe-area-inset-bottom));
   height: var(--nav-height);
   display: grid;
@@ -445,13 +448,15 @@ label:has(> input[type='radio']) {
   gap: 12px;
   max-width: 720px;
   margin: 0 auto;
-  padding: 16px;
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+    16px calc(16px + env(safe-area-inset-left));
   background: var(--bg);
 }
 .learning-main {
   max-width: 720px;
   margin: 0 auto;
-  padding: 8px 16px 48px;
+  padding: 8px calc(16px + env(safe-area-inset-right))
+    calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
 }
 .btn-round {
   display: inline-flex;

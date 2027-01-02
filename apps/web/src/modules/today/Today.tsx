@@ -11,6 +11,7 @@ import { StudentAssignmentItem } from '@/modules/assignments/StudentAssignmentIt
 import { useOpenAssignments } from '@/modules/assignments/useOpenAssignments';
 import { useHalaqat } from '@/modules/halaqa/useHalaqat';
 import { HifzCard } from '@/modules/hifz/HifzCard';
+import { InstallCard } from '@/modules/install/InstallCard';
 import { ContinueReading } from '@/modules/mushaf/ContinueReading';
 import { PlanCard } from '@/modules/plan/PlanCard';
 import { MyRecitations } from '@/modules/recite/MyRecitations';
@@ -127,6 +128,8 @@ export function Today() {
       </section>
 
       <HifzCard />
+
+      <InstallCard />
 
       <ContinueReading />
 

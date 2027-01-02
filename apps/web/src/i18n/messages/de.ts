@@ -1140,7 +1140,37 @@ export const de = {
     offline: 'Keine Verbindung – versuch es gleich noch einmal.',
     failed: 'Das hat nicht geklappt. Versuch es noch einmal oder nimm Link oder Code.',
   } as Record<Exclude<PasskeyFailure, 'cancelled'>, string>,
+  install: {
+    title: 'ʿArḍa als App installieren',
+    intro:
+      'Mit eigenem Symbol und im Vollbild, ohne Store. Was du auswendig kannst, geht dann auch im Flugmodus.',
+    install: 'Installieren',
+    how: 'So geht es',
+    notNow: 'Nicht jetzt',
+    installed: 'Du hast ʿArḍa schon als App.',
+    ios: 'iPhone und iPad',
+    iosSteps: [
+      'Öffne diese Seite in Safari.',
+      'Tippe auf „Teilen“. Siehst du es nicht, steckt es im Seitenmenü.',
+      'Scroll nach unten und wähle den Eintrag mit „Home-Bildschirm“.',
+      'Lass „Als Web-App öffnen“ an und tippe auf „Hinzufügen“.',
+    ],
+    android: 'Android',
+    androidSteps: [
+      'Öffne diese Seite in Chrome.',
+      'Tippe oben auf das Dreipunkt-Menü.',
+      'Wähle „Installieren und Verknüpfung erstellen“ und dann „Installieren“.',
+    ],
+    progress: 'Dein Stand',
+    progressHint:
+      'Die installierte App kann leer anfangen, vor allem auf dem iPhone. Melde dich hier und in der App an, dann ist alles da. Gib in der App den Code aus der Mail ein, denn der Link öffnet den Browser. Öffne die App danach einmal mit Netz, bevor du sie im Flugmodus nutzt.',
+  },
   hifz: {
+    kept: {
+      saving: 'Die Texte werden für den Flugmodus gespeichert …',
+      ready: 'Geht auch im Flugmodus: Die Texte sind auf diesem Gerät.',
+      missing: 'Noch nicht für den Flugmodus gespeichert. Öffne die App kurz mit Netz.',
+    },
     eyebrow: 'Auswendig',
     title: 'Ḥifẓ wiederholen',
     intro:

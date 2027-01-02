@@ -24,6 +24,7 @@ const PATHS = [
   '/pfad',
   '/lernplan',
   // With something known by heart: hifz.test.tsx.
+  '/installieren',
   '/hifz',
   '/hifz/auswahl',
   '/hifz/112:1-4',

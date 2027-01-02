@@ -57,6 +57,9 @@ export function Account({
         <LanguagePicker />
         <p className="muted">{m.account.languageHint}</p>
       </section>
+      <Link className="btn" to="/installieren" style={{ alignSelf: 'flex-start' }}>
+        {m.install.title}
+      </Link>
       <EvaluationOptIn />
       {me.role === 'admin' && (
         // Admins only: the admin area needs the second factor (ADR-0005).
