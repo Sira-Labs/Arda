@@ -1,14 +1,16 @@
 /**
  * Progress on the account (ADR-0022, S5.2), mounted at /api/v1:
  *
- *   POST /progress/sync  { userId, cards, bestTimes, places?, notes?, events?, since? }
- *                        → { cards, bestTimes, places, notes, events, more }  progress:own
+ *   POST /progress/sync  { userId, cards, bestTimes, places?, notes?, passages?,
+ *                          events?, since? }
+ *                        → { cards, bestTimes, places, notes, passages, events, more }  progress:own
  *
  * The device sends its whole deck; the answer is the merged deck, which the device merges into
  * its own. With it go the activity events the server has not confirmed (ADR-0023) and the last
  * sequence number the device has seen; the answer carries the events after it, a page at a
  * time (`more`). Reading places (one muṣḥaf page per script) and study notes ("Mein Lernplan",
- * private to the person) merge by time like the cards. 413 `too_many` when the deck, the notes
+ * private to the person) and memorised
+ * passages (ADR-0028, private too) merge by time like the cards. 413 `too_many` when the deck, the notes
  * or the log would pass the limits; nothing is stored then.
  * `userId` names the account the deck belongs to: when the session cookie has meanwhile been
  * replaced by another account's (a sign-in in another tab), 409 `other_account` keeps one
@@ -21,12 +23,13 @@ import { z } from 'zod';
 import type { AuthResolver } from '../auth/resolver.js';
 import { authorize, type ActorEnv, type AuthorizeLog } from '../authz/middleware.js';
 import { ACTIVITY_KINDS, MAX_ROUND_TOTAL } from '@arda/engagement';
-import { PAGE_LAYOUTS, isAyaRange, isPageRun } from '@arda/quran';
+import { PAGE_LAYOUTS, isAyaRange, isPageRun, passageId } from '@arda/quran';
 import {
   MAX_CARDS,
   MAX_EVENTS_PER_REQUEST,
   MAX_GAMES,
   MAX_NOTES,
+  MAX_PASSAGES,
   NOTE_KINDS,
   READING_SCRIPTS,
   type ProgressRepository,
@@ -109,6 +112,28 @@ const Note = z
     note.deleted ? { ...note, text: '', range: null, pages: null } : note
   );
 
+const Box = z.number().int().min(1).max(5);
+
+const Passage = z
+  .object({
+    id: z.string().max(20),
+    sura: z.number().int(),
+    from: z.number().int(),
+    to: z.number().int(),
+    box: Box,
+    last: Millis,
+    morning: z.object({ box: Box, last: Millis }).strict(),
+    stuck: z.array(z.number().int()).max(300),
+    removed: z.boolean(),
+    addedAt: Millis,
+    updatedAt: Millis,
+  })
+  .strict()
+  .refine((p) => isAyaRange(p) && p.id === passageId(p), { message: 'range' })
+  .refine((p) => p.stuck.every((aya) => aya >= p.from && aya <= p.to), {
+    message: 'stuck',
+  });
+
 const Body = z
   .object({
     userId: z.string().min(1).max(200),
@@ -122,6 +147,7 @@ const Body = z
     // One per script; a repeated script is merged by time like a repeated card.
     places: z.array(Place).max(READING_SCRIPTS.length).default([]),
     notes: z.array(Note).default([]),
+    passages: z.array(Passage).default([]),
     events: z.array(Event).default([]),
     /** The last sequence number the device has seen. */
     since: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).default(0),
@@ -156,6 +182,7 @@ export function createProgressRoutes(deps: ProgressRouteDeps): Hono<ActorEnv> {
       parsed.data.cards.length > MAX_CARDS ||
       Object.keys(parsed.data.bestTimes).length > MAX_GAMES ||
       parsed.data.notes.length > MAX_NOTES ||
+      parsed.data.passages.length > MAX_PASSAGES ||
       parsed.data.events.length > MAX_EVENTS_PER_REQUEST
     ) {
       return c.json({ error: 'too_many' }, 413);

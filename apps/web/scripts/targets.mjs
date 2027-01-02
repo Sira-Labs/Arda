@@ -48,6 +48,9 @@ const PATHS = [
   '/konto',
   '/pfad',
   '/lernplan',
+  '/hifz',
+  '/hifz/auswahl',
+  '/hifz/78:31-40',
   '/abzeichen',
   '/mushaf',
   '/mushaf/78',
@@ -83,6 +86,25 @@ const SIGNED_IN = [
   '/verwaltung',
   '/mushaf/78',
 ];
+
+/** A deck with three passages known by heart, one of them weak. */
+const KNOWN = {
+  cards: {},
+  bestTimes: {},
+  passages: Object.fromEntries(
+    [
+      [78, 31, 40, 3],
+      [112, 1, 4, 1],
+      [114, 1, 6, 5],
+    ].map(([sura, from, to, box]) => {
+      const id = `${sura}:${from}-${to}`;
+      const standing = { box, last: 0 };
+      const times = { addedAt: 1, updatedAt: 1 };
+      const rest = { stuck: [], removed: false, morning: standing };
+      return [id, { id, sura, from, to, ...standing, ...rest, ...times }];
+    })
+  ),
+};
 
 /**
  * The api: who is signed in, and the sample answers for that role (targets-data.json), by
@@ -270,9 +292,14 @@ for (const [who, paths] of [
       serviceWorkers: 'block',
     });
     const page = await context.newPage();
-    await page.addInitScript((chosen) => {
-      localStorage.setItem('arda.language', chosen);
-    }, language);
+    await page.addInitScript(
+      ([chosen, deck]) => {
+        localStorage.setItem('arda.language', chosen);
+        // Something known by heart (ADR-0028), so its screens have something to show.
+        localStorage.setItem('arda.review.v1', deck);
+      },
+      [language, JSON.stringify(KNOWN)]
+    );
     await page.route(/\/api\/v1\//, (route) => answer(route, who, language));
     for (const path of paths) {
       const where = `${path.replace(HALAQA, ':id')} (${who ?? 'signed out'}, ${language})`;

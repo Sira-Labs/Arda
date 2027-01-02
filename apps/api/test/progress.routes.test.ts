@@ -6,6 +6,7 @@ import {
   MAX_CARDS,
   MAX_GAMES,
   MAX_NOTES,
+  MAX_PASSAGES,
   mergeProgress,
   type NoteKind,
   type ProgressCard,
@@ -140,6 +141,7 @@ describe('progress sync (ADR-0022)', () => {
       bestTimes: {},
       places: [],
       notes: [],
+      passages: [],
       events: [],
       more: false,
     });
@@ -214,6 +216,56 @@ describe('progress sync (ADR-0022)', () => {
     // Another person sees none of them.
     const other: Json = await (await sync('other', { cards: [], bestTimes: {} })).json();
     expect(other.notes).toEqual([]);
+  });
+
+  it('keeps the later state of each memorised passage, private to the person (ADR-0028)', async () => {
+    const { sync } = setup();
+    const ikhlas = {
+      id: '112:1-4',
+      sura: 112,
+      from: 1,
+      to: 4,
+      box: 3,
+      last: 0,
+      morning: { box: 3, last: 0 },
+      stuck: [],
+      removed: false,
+      addedAt: NOW - 9000,
+      updatedAt: NOW - 9000,
+    };
+    const nas = { ...ikhlas, id: '114:1-6', sura: 114, to: 6 };
+    const none = { cards: [], bestTimes: {} };
+    await sync('student', { ...none, passages: [nas, ikhlas] });
+    const body: Json = await (
+      await sync('student', {
+        ...none,
+        passages: [
+          { ...ikhlas, box: 1, updatedAt: NOW - 20_000 },
+          // A clock ahead: recited now, not tomorrow.
+          { ...nas, box: 1, last: NOW + 60_000, stuck: [4], updatedAt: NOW + 60_000 },
+        ],
+      })
+    ).json();
+    expect(body.passages).toEqual([
+      ikhlas,
+      { ...nas, box: 1, last: NOW, stuck: [4], updatedAt: NOW },
+    ]);
+    const other: Json = await (await sync('other', none)).json();
+    expect(other.passages).toEqual([]);
+
+    for (const wrong of [
+      { ...ikhlas, to: 5, id: '112:1-5' }, // no such āya
+      { ...ikhlas, id: '113:1-4' }, // an id that says something else
+      { ...ikhlas, stuck: [5] }, // stuck outside the passage
+      { ...ikhlas, box: 6 },
+      { ...ikhlas, note: 'x' },
+    ]) {
+      const refused = await sync('student', { ...none, passages: [wrong] });
+      expect(refused.status).toBe(400);
+      expect(((await refused.json()) as Json).issues).toEqual(['passages']);
+    }
+    const many = Array.from({ length: MAX_PASSAGES + 1 }, () => ikhlas);
+    expect((await sync('student', { ...none, passages: many })).status).toBe(413);
   });
 
   it('stores a card dated in the future as answered now', async () => {

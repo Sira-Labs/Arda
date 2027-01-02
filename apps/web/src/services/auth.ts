@@ -406,6 +406,8 @@ export interface ProgressPayload {
   places?: unknown[];
   /** The study notes of "Mein Lernplan", deleted ones as tombstones. */
   notes?: unknown[];
+  /** What the student knows by heart (ADR-0028), removed passages included. */
+  passages?: unknown[];
   /** Sent: events the account has not confirmed; answered: events after `since` (ADR-0023). */
   events?: unknown[];
   /** The last sequence number this device has seen. */

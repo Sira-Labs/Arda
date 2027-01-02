@@ -1060,6 +1060,68 @@ export const en: Messages = {
     offline: 'No connection – try again in a moment.',
     failed: 'That did not work. Try again, or use a link or code.',
   },
+  hifz: {
+    eyebrow: 'By heart',
+    title: 'Ḥifẓ revision',
+    intro:
+      'Say what you know by heart. Every day you get a portion to revise; what is weak comes back sooner.',
+    today: 'Today',
+    todayEmpty:
+      'What do you already know by heart? Revise a part of it every day so that it stays.',
+    start: 'Choose what I know',
+    choose: 'Change the selection',
+    open: 'Revise today',
+    openCount: (open: number, all: number) =>
+      open === 0
+        ? 'Done for today.'
+        : open === all
+          ? all === 1
+            ? '1 passage for today'
+            : `${all} passages for today`
+          : `${open} of ${all} passages left`,
+    nothing: 'Nothing is due today. You can still revise any passage.',
+    done: 'Done for today, mā shāʾ Allāh. Come back tomorrow.',
+    begin: 'Start',
+    goOn: 'Continue',
+    pages: 'Pages a day, at most',
+    pagesAuto: (pages: number) => `automatic (${pages})`,
+    size: (pages: string) => `about ${pages} pages`,
+    round: (days: number) =>
+      days === 1
+        ? 'This revises everything every day.'
+        : `This takes you through everything in about ${days} days. Missed days do not make the portion bigger.`,
+    all: 'Everything you know by heart',
+    boxes: {
+      1: 'weak',
+      2: 'unsure',
+      3: 'fair',
+      4: 'good',
+      5: 'firm',
+    },
+    untried: 'new',
+    rated: 'revised today',
+    chooseTitle: 'What do you know by heart?',
+    chooseIntro:
+      'Choose a whole juzʾ or single sūras. You can choose what the app has as muṣḥaf text.',
+    juz: (n: number) => `Whole juzʾ ${n}`,
+    suras: 'Single sūras',
+    partly: 'in part',
+    ready: 'Done',
+    hint: 'Recite from memory. Show an āya only once you have said it or cannot go on.',
+    before: 'Before it comes',
+    lastStuck: (ayat: string) => `Stuck last time: āya ${ayat}`,
+    show: (aya: number) => `Show āya ${aya}`,
+    hide: (aya: number) => `Hide āya ${aya}`,
+    showAll: 'Show all',
+    hideAll: 'Hide all',
+    stuck: (aya: number) => `Stuck (āya ${aya})`,
+    how: 'How did it go?',
+    ratings: { firm: 'Firm', shaky: 'With hesitation', lost: 'Could not' },
+    ownView: 'This is your own view. How well you recite is for your sheikh to say.',
+    backIn: (days: number) => (days === 1 ? 'back tomorrow' : `back in ${days} days`),
+    back: 'To the overview',
+    unknown: 'This passage is not in your selection.',
+  },
   plan: {
     eyebrow: 'Just for you',
     title: 'My study plan',

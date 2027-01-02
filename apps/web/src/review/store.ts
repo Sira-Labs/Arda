@@ -1,6 +1,7 @@
 import { isActivityEvent, type ActivityEvent } from '@arda/engagement';
 import { PAGE_LAYOUTS, isAyaRange, isPageRun, type PageLayout } from '@arda/quran';
 import { logger } from '@/services/logger';
+import { isMemorised, type Memorised } from '@/hifz/schedule';
 import { BOXES, type ReviewCard } from './leitner';
 
 const log = logger.child('review');
@@ -63,6 +64,8 @@ export interface ReviewState {
   places?: Partial<Record<ReadingScript, ReadingPlace>>;
   /** The student's own study notes by id, deleted ones as tombstones ("Mein Lernplan"). */
   notes?: Record<string, StudyNote>;
+  /** What the student knows by heart, by passage id (ADR-0028), removed ones included. */
+  passages?: Record<string, Memorised>;
 }
 
 /** Where the deck lives on the device; `useProgressSync` keeps it in step with the account. */
@@ -134,6 +137,14 @@ export function mergeStates(a: ReviewState, b: ReviewState): ReviewState {
     }
     merged.notes = notes;
   }
+  if (a.passages || b.passages) {
+    const passages = { ...a.passages };
+    for (const [id, passage] of Object.entries(b.passages ?? {})) {
+      const other = passages[id];
+      if (!other || passage.updatedAt >= other.updatedAt) passages[id] = passage;
+    }
+    merged.passages = passages;
+  }
   return merged;
 }
 
@@ -181,7 +192,8 @@ export function sameDeck(a: ReviewState, b: ReviewState): boolean {
       );
     }) &&
     games.every((game) => a.bestTimes[game] === b.bestTimes[game]) &&
-    sameNotes(a.notes ?? {}, b.notes ?? {}) &&
+    sameVersions(a.notes ?? {}, b.notes ?? {}) &&
+    sameVersions(a.passages ?? {}, b.passages ?? {}) &&
     READING_SCRIPTS.every(
       (script) =>
         a.places?.[script]?.page === b.places?.[script]?.page &&
@@ -190,8 +202,11 @@ export function sameDeck(a: ReviewState, b: ReviewState): boolean {
   );
 }
 
-/** The same notes in the same versions. */
-function sameNotes(a: Record<string, StudyNote>, b: Record<string, StudyNote>): boolean {
+/** The same notes or passages in the same versions. */
+function sameVersions(
+  a: Record<string, { updatedAt: number }>,
+  b: Record<string, { updatedAt: number }>
+): boolean {
   const ids = Object.keys(a);
   return (
     ids.length === Object.keys(b).length &&
@@ -312,6 +327,13 @@ export function parseState(value: unknown): ReviewState | undefined {
       entries.filter(([id, note]) => isNote(id, note))
     ) as Record<string, StudyNote>;
     dropped += entries.length - Object.keys(state.notes).length;
+  }
+  if (isRecord(value.passages)) {
+    const entries = Object.entries(value.passages);
+    state.passages = Object.fromEntries(
+      entries.filter(([id, passage]) => isMemorised(id, passage))
+    ) as Record<string, Memorised>;
+    dropped += entries.length - Object.keys(state.passages).length;
   }
   if (Number.isSafeInteger(value.cursor) && (value.cursor as number) >= 0) {
     // A dropped event may lie behind the cursor: start over, the account sends it again.

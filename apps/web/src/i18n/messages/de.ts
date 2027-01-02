@@ -1140,6 +1140,70 @@ export const de = {
     offline: 'Keine Verbindung – versuch es gleich noch einmal.',
     failed: 'Das hat nicht geklappt. Versuch es noch einmal oder nimm Link oder Code.',
   } as Record<Exclude<PasskeyFailure, 'cancelled'>, string>,
+  hifz: {
+    eyebrow: 'Auswendig',
+    title: 'Ḥifẓ wiederholen',
+    intro:
+      'Sag, was du auswendig kannst. Jeden Tag bekommst du eine Portion zum Wiederholen, Schwaches kommt früher wieder.',
+    today: 'Heute',
+    todayEmpty:
+      'Was kannst du schon auswendig? Wiederhole es jeden Tag ein Stück, damit du es behältst.',
+    start: 'Auswählen, was ich kann',
+    choose: 'Auswahl ändern',
+    open: 'Heute wiederholen',
+    openCount: (open: number, all: number) =>
+      open === 0
+        ? 'Für heute geschafft.'
+        : open === all
+          ? all === 1
+            ? '1 Stelle für heute'
+            : `${all} Stellen für heute`
+          : `noch ${open} von ${all} Stellen`,
+    nothing: 'Heute ist nichts fällig. Du kannst trotzdem jede Stelle wiederholen.',
+    done: 'Für heute geschafft, mā schāʾ Allāh. Komm morgen wieder.',
+    begin: 'Anfangen',
+    goOn: 'Weitermachen',
+    pages: 'Seiten am Tag, höchstens',
+    pagesAuto: (pages: number) => `automatisch (${pages})`,
+    size: (pages: string) => `etwa ${pages} Seiten`,
+    round: (days: number) =>
+      days === 1
+        ? 'Damit wiederholst du alles jeden Tag.'
+        : `Damit bist du in etwa ${days} Tagen einmal durch. Verpasste Tage machen die Portion nicht größer.`,
+    all: 'Alles, was du auswendig kannst',
+    boxes: {
+      1: 'schwach',
+      2: 'unsicher',
+      3: 'mittel',
+      4: 'gut',
+      5: 'fest',
+    } as Record<number, string>,
+    untried: 'neu',
+    rated: 'heute wiederholt',
+    chooseTitle: 'Was kannst du auswendig?',
+    chooseIntro:
+      'Wähle einen ganzen Juzʾ oder einzelne Sūras. Zur Auswahl steht, was die App als Muṣḥaf-Text hat.',
+    juz: (n: number) => `Ganzer Juzʾ ${n}`,
+    suras: 'Einzelne Sūras',
+    partly: 'teilweise',
+    ready: 'Fertig',
+    hint: 'Rezitiere aus dem Gedächtnis. Zeig eine Āya erst, wenn du sie gesagt hast oder nicht weiterweißt.',
+    before: 'Davor steht',
+    lastStuck: (ayat: string) => `Letztes Mal gehakt: Āya ${ayat}`,
+    show: (aya: number) => `Āya ${aya} zeigen`,
+    hide: (aya: number) => `Āya ${aya} verbergen`,
+    showAll: 'Alles zeigen',
+    hideAll: 'Alles verbergen',
+    stuck: (aya: number) => `Gehakt (Āya ${aya})`,
+    how: 'Wie ging es?',
+    ratings: { firm: 'Sicher', shaky: 'Mit Stocken', lost: 'Nicht gekonnt' },
+    ownView:
+      'Das ist deine eigene Einschätzung. Wie gut du rezitierst, sagt dir dein Sheikh.',
+    backIn: (days: number) =>
+      days === 1 ? 'kommt morgen wieder' : `kommt in ${days} Tagen wieder`,
+    back: 'Zur Übersicht',
+    unknown: 'Diese Stelle steht nicht in deiner Auswahl.',
+  },
   plan: {
     eyebrow: 'Nur für dich',
     title: 'Mein Lernplan',

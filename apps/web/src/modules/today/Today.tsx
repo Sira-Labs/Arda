@@ -10,6 +10,7 @@ import { SaveProgressHint } from '@/modules/account/SaveProgressHint';
 import { StudentAssignmentItem } from '@/modules/assignments/StudentAssignmentItem';
 import { useOpenAssignments } from '@/modules/assignments/useOpenAssignments';
 import { useHalaqat } from '@/modules/halaqa/useHalaqat';
+import { HifzCard } from '@/modules/hifz/HifzCard';
 import { ContinueReading } from '@/modules/mushaf/ContinueReading';
 import { PlanCard } from '@/modules/plan/PlanCard';
 import { MyRecitations } from '@/modules/recite/MyRecitations';
@@ -124,6 +125,8 @@ export function Today() {
         )}
         {open.failure && <p role="alert">{errorMessage(m, open.failure)}</p>}
       </section>
+
+      <HifzCard />
 
       <ContinueReading />
 

@@ -2810,6 +2810,7 @@ describe.skipIf(!url)('Magic-link sign-in (Postgres)', () => {
           bestTimes: {},
           places: [],
           notes: [],
+          passages: [],
           events: [],
           more: false,
         },
@@ -2911,6 +2912,45 @@ describe.skipIf(!url)('Magic-link sign-in (Postgres)', () => {
       ).rejects.toThrow();
     });
 
+    it('keeps the later state of each memorised passage (ADR-0028)', async () => {
+      const none = { cards: [], bestTimes: {} };
+      const naba = {
+        id: '78:1-30',
+        sura: 78,
+        from: 1,
+        to: 30,
+        box: 2,
+        last: NOW - 9000,
+        morning: { box: 3, last: 0 },
+        stuck: [4, 17],
+        removed: false,
+        addedAt: NOW - 9000,
+        updatedAt: NOW - 9000,
+      };
+      const nas = { ...naba, id: '114:1-6', sura: 114, to: 6, stuck: [] };
+      const first = await repo.sync(AMINA, { ...none, passages: [nas, naba] });
+      // In the order of the muṣḥaf, every field as it was sent.
+      expect(first.ok && first.progress.passages).toEqual([naba, nas]);
+      const second = await repo.sync(AMINA, {
+        ...none,
+        passages: [
+          { ...naba, box: 5, updatedAt: NOW - 20_000 },
+          { ...nas, removed: true, updatedAt: NOW - 1000 },
+        ],
+      });
+      expect(second.ok && second.progress.passages).toEqual([
+        naba,
+        { ...nas, removed: true, updatedAt: NOW - 1000 },
+      ]);
+      const yusuf = await repo.sync(YUSUF, none);
+      expect(yusuf.ok && yusuf.progress.passages).toEqual([]);
+      const exported = await new PgPrivacyRepository(pool).export(AMINA);
+      expect(exported.progress.passages).toHaveLength(2);
+      await new PgPrivacyRepository(pool).delete(AMINA, null);
+      const left = await pool.query('select count(*)::int as n from hifz_passages');
+      expect(left.rows[0].n).toBe(0);
+    });
+
     it('refuses a deck past the limit and stores none of it', async () => {
       const many = Array.from({ length: 5001 }, (_, i) => card(String(i), NOW));
       expect(await repo.sync(AMINA, { cards: many, bestTimes: {} })).toEqual({
@@ -2972,6 +3012,7 @@ describe.skipIf(!url)('Magic-link sign-in (Postgres)', () => {
         bestTimes: { 'sort-28': 1234 },
         places: [{ script: 'indopak', page: 9, at: NOW }],
         notes: [],
+        passages: [],
       });
       await repo.sync(AMINA, {
         cards: [],
@@ -2997,7 +3038,7 @@ describe.skipIf(!url)('Magic-link sign-in (Postgres)', () => {
       const left = await pool.query(
         `select (select count(*) from review_cards) + (select count(*) from best_times)
                 + (select count(*) from reading_places) + (select count(*) from study_notes)
-                  as n`
+                + (select count(*) from hifz_passages) as n`
       );
       expect(Number(left.rows[0].n)).toBe(0);
     });
