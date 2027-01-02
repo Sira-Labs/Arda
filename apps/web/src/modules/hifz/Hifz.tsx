@@ -9,7 +9,9 @@ import {
 } from '@/hifz/schedule';
 import { useI18n } from '@/i18n/I18nProvider';
 import { deviceTimeZone, useReview } from '@/review/ReviewProvider';
+import { useInstallWay } from '@/services/install';
 import { chooseDailyPages, useDailyPages, usePortion } from './usePortion';
+import { useKeptTexts } from './useKeptTexts';
 import { numeral } from './numeral';
 import { useTopOfPage } from './useTopOfPage';
 
@@ -25,6 +27,8 @@ export function Hifz() {
   const { passages } = useReview();
   const choice = useDailyPages();
   const portion = usePortion();
+  const kept = useKeptTexts();
+  const way = useInstallWay();
   useTopOfPage();
   if (passages.length === 0) return <Navigate replace to="/hifz/auswahl" />;
   const started = portion.open.length < portion.passages.length;
@@ -60,6 +64,15 @@ export function Hifz() {
           </Link>
         )}
         <PassageList passages={portion.passages} />
+        <p className="muted">
+          {m.hifz.kept[kept]}
+          {way !== 'installed' && (
+            <>
+              {' '}
+              <Link to="/installieren">{m.install.title}</Link>
+            </>
+          )}
+        </p>
       </section>
 
       <section className="card stack">

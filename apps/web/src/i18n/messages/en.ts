@@ -1060,7 +1060,37 @@ export const en: Messages = {
     offline: 'No connection – try again in a moment.',
     failed: 'That did not work. Try again, or use a link or code.',
   },
+  install: {
+    title: 'Install ʿArḍa as an app',
+    intro:
+      'With its own icon and full screen, without a store. What you know by heart then works in flight mode too.',
+    install: 'Install',
+    how: 'How to do it',
+    notNow: 'Not now',
+    installed: 'You already have ʿArḍa as an app.',
+    ios: 'iPhone and iPad',
+    iosSteps: [
+      'Open this page in Safari.',
+      'Tap “Share”. If you do not see it, it is in the page menu.',
+      'Scroll down and choose “Add to Home Screen”.',
+      'Leave “Open as Web App” on and tap “Add”.',
+    ],
+    android: 'Android',
+    androidSteps: [
+      'Open this page in Chrome.',
+      'Tap the three-dot menu at the top.',
+      'Choose “Install and create shortcut”, then “Install”.',
+    ],
+    progress: 'Your progress',
+    progressHint:
+      'The installed app may start empty, above all on an iPhone. Sign in here and in the app, and everything is there. In the app, type the code from the mail, because the link opens the browser. Then open the app once with a network before you use it in flight mode.',
+  },
   hifz: {
+    kept: {
+      saving: 'Saving the texts for flight mode …',
+      ready: 'Works in flight mode too: the texts are on this device.',
+      missing: 'Not saved for flight mode yet. Open the app briefly with a network.',
+    },
     eyebrow: 'By heart',
     title: 'Ḥifẓ revision',
     intro:

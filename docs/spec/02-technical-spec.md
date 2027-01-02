@@ -322,6 +322,10 @@ service worker yet, so it downloads what the page names; that is what is kept sm
   so screens and languages not yet opened also work without a network. A chunk that cannot
   be fetched (offline before that, or replaced by a deploy) shows a page that says so and
   offers to load the app again.
+- **The texts known by heart** are kept before they are opened: `KeepTexts`
+  (`apps/web/src/modules/hifz/useKeptTexts.ts`) loads their packs into Cache Storage and repeats
+  it on `online` (ADR-0010 update 2027-01-02). `watchInstall` in `main.tsx` holds the browser's
+  offer to install from the start.
 - **Budget:** `apps/web/scripts/budget.mjs` runs at the end of every build, in CI and in the
   release, and fails it when the entry script passes 185 kB gzip, the entry style 10 kB, a
   catalog 30 kB, or a catalog is back in the entry.

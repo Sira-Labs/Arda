@@ -48,6 +48,7 @@ const PATHS = [
   '/konto',
   '/pfad',
   '/lernplan',
+  '/installieren',
   '/hifz',
   '/hifz/auswahl',
   '/hifz/78:31-40',
