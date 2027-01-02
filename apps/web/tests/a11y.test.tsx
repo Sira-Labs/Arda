@@ -23,6 +23,10 @@ const PATHS = [
   '/konto',
   '/pfad',
   '/lernplan',
+  // With something known by heart: hifz.test.tsx.
+  '/hifz',
+  '/hifz/auswahl',
+  '/hifz/112:1-4',
   '/abzeichen',
   '/mushaf',
   '/mushaf/seite/582',

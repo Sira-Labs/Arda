@@ -1089,6 +1089,71 @@ export const fr: Messages = {
     offline: 'Pas de connexion – réessaie dans un instant.',
     failed: 'Cela n’a pas marché. Réessaie, ou utilise un lien ou un code.',
   },
+  hifz: {
+    eyebrow: 'Par cœur',
+    title: 'Révision du ḥifẓ',
+    intro:
+      'Indique ce que tu connais par cœur. Chaque jour, tu reçois une portion à réviser ; ce qui est fragile revient plus tôt.',
+    today: 'Aujourd’hui',
+    todayEmpty:
+      'Que connais-tu déjà par cœur ? Révises-en une partie chaque jour pour le garder.',
+    start: 'Choisir ce que je connais',
+    choose: 'Modifier le choix',
+    open: 'Réviser aujourd’hui',
+    openCount: (open: number, all: number) =>
+      open === 0
+        ? 'Terminé pour aujourd’hui.'
+        : open === all
+          ? all === 1
+            ? '1 passage pour aujourd’hui'
+            : `${all} passages pour aujourd’hui`
+          : `encore ${open} passages sur ${all}`,
+    nothing:
+      'Rien à réviser aujourd’hui. Tu peux quand même réviser n’importe quel passage.',
+    done: 'Terminé pour aujourd’hui, mā shāʾ Allāh. Reviens demain.',
+    begin: 'Commencer',
+    goOn: 'Continuer',
+    pages: 'Pages par jour, au maximum',
+    pagesAuto: (pages: number) => `automatique (${pages})`,
+    size: (pages: string) => `environ ${pages} pages`,
+    round: (days: number) =>
+      days === 1
+        ? 'Ainsi, tu révises tout chaque jour.'
+        : `Ainsi, tu fais le tour en environ ${days} jours. Les jours manqués n’agrandissent pas la portion.`,
+    all: 'Tout ce que tu connais par cœur',
+    boxes: {
+      1: 'fragile',
+      2: 'incertain',
+      3: 'moyen',
+      4: 'bon',
+      5: 'solide',
+    },
+    untried: 'nouveau',
+    rated: 'révisé aujourd’hui',
+    chooseTitle: 'Que connais-tu par cœur ?',
+    chooseIntro:
+      'Choisis un juzʾ entier ou des sourates. Tu peux choisir ce dont l’application a le texte.',
+    juz: (n: number) => `Juzʾ ${n} entier`,
+    suras: 'Sourates',
+    partly: 'en partie',
+    ready: 'Terminé',
+    hint: 'Récite de mémoire. N’affiche une āya qu’après l’avoir dite ou si tu es bloqué.',
+    before: 'Juste avant',
+    lastStuck: (ayat: string) => `Blocage la dernière fois : āya ${ayat}`,
+    show: (aya: number) => `Afficher l’āya ${aya}`,
+    hide: (aya: number) => `Masquer l’āya ${aya}`,
+    showAll: 'Tout afficher',
+    hideAll: 'Tout masquer',
+    stuck: (aya: number) => `Blocage (āya ${aya})`,
+    how: 'Comment ça s’est passé ?',
+    ratings: { firm: 'Solide', shaky: 'Avec hésitation', lost: 'Pas su' },
+    ownView:
+      'C’est ta propre appréciation. La qualité de ta récitation, c’est ton cheikh qui la juge.',
+    backIn: (days: number) =>
+      days === 1 ? 'revient demain' : `revient dans ${days} jours`,
+    back: 'Vers l’aperçu',
+    unknown: 'Ce passage n’est pas dans ton choix.',
+  },
   plan: {
     eyebrow: 'Rien que pour toi',
     title: 'Mon plan d’étude',

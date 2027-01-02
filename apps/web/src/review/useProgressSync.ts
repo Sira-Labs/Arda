@@ -48,6 +48,7 @@ function fromPayload(payload: ProgressPayload): ReviewState | undefined {
     bestTimes: payload.bestTimes,
     activity: byId(payload.events),
     notes: byId(payload.notes),
+    passages: byId(payload.passages),
     places: Object.fromEntries(
       (Array.isArray(payload.places) ? payload.places : []).map((place) => [
         (place as { script?: unknown })?.script,
@@ -118,6 +119,7 @@ export function useProgressSync(
           ...place,
         })),
         notes: Object.values(deck.notes ?? {}),
+        passages: Object.values(deck.passages ?? {}),
         events: waiting.slice(0, EVENTS_PER_REQUEST),
         since: Math.max(deck.cursor ?? 0, seen),
       };

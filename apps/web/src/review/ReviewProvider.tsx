@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from 'react';
 import { xpAwards, type ActivityEvent } from '@arda/engagement';
+import type { Passage } from '@arda/quran';
+import { memorise, rate, type Memorised, type Rating } from '@/hifz/schedule';
 import { answer, fromMistake, isDue, type NewCard, type ReviewCard } from './leitner';
 import {
   LocalReviewStore,
@@ -21,6 +23,8 @@ import {
 } from './store';
 
 export interface Review {
+  /** The time everything here is worked out for (epoch ms); moves on once a minute. */
+  at: number;
   cards: readonly ReviewCard[];
   due: readonly ReviewCard[];
   /** Records an answer: a mistake creates or resets a card, a right answer promotes one. */
@@ -54,6 +58,12 @@ export interface Review {
   saveNote(note: NoteInput): string;
   /** Deletes a note: it stays as a tombstone without its text, so it syncs as deleted. */
   removeNote(id: string): void;
+  /** What the student knows by heart (ADR-0028), in the order of the muṣḥaf. */
+  passages: readonly Memorised[];
+  /** Marks passages as known by heart, or no longer. */
+  setMemorised(passages: readonly Passage[], known: boolean): void;
+  /** Writes down how a recital from memory went, and the āyāt where it got stuck. */
+  rateRecital(id: string, rating: Rating, stuck: readonly number[]): void;
 }
 
 /** What a screen writes; the provider adds the id (for a new note) and the times. */
@@ -230,6 +240,43 @@ export function ReviewProvider({
     [update, now]
   );
 
+  const setMemorised = useCallback(
+    (chosen: readonly Passage[], known: boolean) => {
+      update((current) => {
+        const passages = { ...current.passages };
+        let changed = false;
+        for (const passage of chosen) {
+          const existing = passages[passage.id];
+          // Never marked and not to be: nothing to write down.
+          if ((existing && !existing.removed) === known || (!existing && !known))
+            continue;
+          passages[passage.id] = existing
+            ? {
+                ...existing,
+                removed: !known,
+                updatedAt: Math.max(now(), existing.updatedAt + 1),
+              }
+            : memorise(passage, now());
+          changed = true;
+        }
+        return changed ? { ...current, passages } : current;
+      });
+    },
+    [update, now]
+  );
+
+  const rateRecital = useCallback(
+    (id: string, rating: Rating, stuck: readonly number[]) => {
+      update((current) => {
+        const existing = current.passages?.[id];
+        if (!existing || existing.removed) return current;
+        const rated = rate(existing, rating, stuck, now(), deviceTimeZone());
+        return { ...current, passages: { ...current.passages, [id]: rated } };
+      });
+    },
+    [update, now]
+  );
+
   const offerTime = useCallback(
     (game: string, ms: number) => {
       const best = state.bestTimes[game];
@@ -247,6 +294,7 @@ export function ReviewProvider({
     const cards = Object.values(state.cards);
     const at = Math.max(clockAt, now());
     return {
+      at,
       cards,
       due: cards.filter((card) => isDue(card, at)).sort((a, b) => a.due - b.due),
       record,
@@ -264,6 +312,11 @@ export function ReviewProvider({
         .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id)),
       saveNote,
       removeNote,
+      passages: Object.values(state.passages ?? {})
+        .filter((passage) => !passage.removed)
+        .sort((a, b) => a.sura - b.sura || a.from - b.from),
+      setMemorised,
+      rateRecital,
     };
   }, [
     state,
@@ -276,6 +329,8 @@ export function ReviewProvider({
     markPlace,
     saveNote,
     removeNote,
+    setMemorised,
+    rateRecital,
     now,
     clockAt,
   ]);

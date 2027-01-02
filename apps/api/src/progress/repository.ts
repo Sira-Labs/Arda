@@ -1,6 +1,6 @@
 /**
  * Progress on the account (ADR-0022): the review deck and the best times (ADR-0021), the
- * reading places and the student's own study notes, merged with what a device sends. Per card,
+ * reading places, the student's own study notes and memorised passages (ADR-0028), merged with what a device sends. Per card,
  * place and note the later time wins, per game the better time; every merge is idempotent, so
  * a retried or repeated sync changes nothing.
  *
@@ -60,6 +60,31 @@ export interface StudyNote {
   updatedAt: number;
 }
 
+/**
+ * A passage someone has memorised and how it stands (ADR-0028): private to the person. One no
+ * longer kept stays as `removed`, so an older device cannot bring it back.
+ */
+export interface HifzPassage {
+  /** `sura:from-to`. */
+  id: string;
+  sura: number;
+  from: number;
+  to: number;
+  /** 1 (weak) to 5 (firm). */
+  box: number;
+  /** Epoch milliseconds of the last recital from memory; 0: none yet. */
+  last: number;
+  /** `box` and `last` as they stood before the day of `last`. */
+  morning: { box: number; last: number };
+  /** The āyāt where the person got stuck the last time. */
+  stuck: number[];
+  removed: boolean;
+  /** Epoch milliseconds: when it was marked as known by heart. */
+  addedAt: number;
+  /** Epoch milliseconds; the later one wins. */
+  updatedAt: number;
+}
+
 export interface Progress {
   cards: ProgressCard[];
   /** Best time per game in milliseconds. */
@@ -68,6 +93,8 @@ export interface Progress {
   places?: ReadingPlace[];
   /** The study notes, deleted ones as tombstones. Absent from a device that predates them. */
   notes?: StudyNote[];
+  /** Memorised passages. Absent from a device that predates them. */
+  passages?: HifzPassage[];
 }
 
 /** An event as the server keeps it: with its place in the person's log. */
@@ -103,6 +130,8 @@ export interface ProgressRepository {
 export const MAX_CARDS = 5_000;
 /** Study notes one person may keep, tombstones included: years of weekly plans. */
 export const MAX_NOTES = 1_000;
+/** Memorised passages one person may keep: the whole Qurʾān is fewer than 800. */
+export const MAX_PASSAGES = 1_000;
 /** Timed games one person may have a best time in. */
 export const MAX_GAMES = 100;
 /** Events one request may bring; a device with more sends them in turns. */
@@ -136,11 +165,17 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
     const other = notes.get(id);
     if (!other || note.updatedAt >= other.updatedAt) notes.set(id, { ...note, id });
   }
+  const passages = new Map((a.passages ?? []).map((p) => [p.id, p]));
+  for (const passage of b.passages ?? []) {
+    const other = passages.get(passage.id);
+    if (!other || passage.updatedAt >= other.updatedAt) passages.set(passage.id, passage);
+  }
   return {
     cards: [...cards.values()],
     bestTimes,
     places: [...places.values()],
     notes: [...notes.values()],
+    passages: [...passages.values()],
   };
 }
 
@@ -170,6 +205,15 @@ export function clampToNow<P extends Progress>(progress: P, now: number): P {
           : note
       ),
     }),
+    ...(progress.passages && {
+      passages: progress.passages.map((passage) => ({
+        ...passage,
+        last: Math.min(passage.last, now),
+        morning: { ...passage.morning, last: Math.min(passage.morning.last, now) },
+        addedAt: Math.min(passage.addedAt, now),
+        updatedAt: Math.min(passage.updatedAt, now),
+      })),
+    }),
   };
 }
 
@@ -193,7 +237,8 @@ export function eventsUpToNow(
 const withinLimits = (progress: Progress): boolean =>
   progress.cards.length <= MAX_CARDS &&
   Object.keys(progress.bestTimes).length <= MAX_GAMES &&
-  (progress.notes ?? []).length <= MAX_NOTES;
+  (progress.notes ?? []).length <= MAX_NOTES &&
+  (progress.passages ?? []).length <= MAX_PASSAGES;
 
 export class PgProgressRepository implements ProgressRepository {
   constructor(
@@ -205,7 +250,13 @@ export class PgProgressRepository implements ProgressRepository {
     const now = this.now();
     // One version per card id: a repeated id would make the upsert touch a row twice.
     const once = mergeProgress({ cards: [], bestTimes: {} }, incoming);
-    const { cards, bestTimes, places = [], notes = [] } = clampToNow(once, now);
+    const {
+      cards,
+      bestTimes,
+      places = [],
+      notes = [],
+      passages = [],
+    } = clampToNow(once, now);
     const games = Object.entries(bestTimes);
     const events = eventsUpToNow(incoming.events ?? [], now);
     const client = await this.pool.connect();
@@ -294,6 +345,28 @@ export class PgProgressRepository implements ProgressRepository {
           ]
         );
       }
+      if (passages.length > 0) {
+        await client.query(
+          `insert into hifz_passages (user_id, sura, aya_from, aya_to, box, last_at,
+                                      morning_box, morning_last, stuck, removed, added_at,
+                                      updated_at)
+           select $1, p.sura, p."from", p."to", p.box, p.last,
+                  (p.morning->>'box')::smallint, (p.morning->>'last')::bigint,
+                  array(select jsonb_array_elements_text(p.stuck)::smallint),
+                  p.removed, p."addedAt", p."updatedAt"
+             from jsonb_to_recordset($2::jsonb)
+               as p(sura smallint, "from" smallint, "to" smallint, box smallint, last bigint,
+                    morning jsonb, stuck jsonb, removed boolean, "addedAt" bigint,
+                    "updatedAt" bigint)
+           on conflict (user_id, sura, aya_from, aya_to) do update
+              set box = excluded.box, last_at = excluded.last_at,
+                  morning_box = excluded.morning_box, morning_last = excluded.morning_last,
+                  stuck = excluded.stuck, removed = excluded.removed,
+                  updated_at = excluded.updated_at
+            where excluded.updated_at >= hifz_passages.updated_at`,
+          [userId, JSON.stringify(passages)]
+        );
+      }
       if (events.length > 0) {
         await client.query(
           `insert into activity_events (user_id, id, kind, ref, at, right_count, total)
@@ -361,14 +434,14 @@ export async function readActivity(
 }
 
 /**
- * The person's deck, best times, reading places and study notes, cards in id order; also the
+ * The person's deck, best times, reading places, study notes and memorised passages, cards in id order; also the
  * GDPR export's `progress`.
  */
 export async function readProgress(
   db: Pick<pg.Pool, 'query'>,
   userId: string
 ): Promise<Progress> {
-  const [cards, times, places, notes] = await Promise.all([
+  const [cards, times, places, notes, passages] = await Promise.all([
     db.query<ProgressCard>(
       `select card_id as id, kind, prompt, answer, box, due::float8 as due, lapses,
               updated_at::float8 as "updatedAt"
@@ -390,12 +463,22 @@ export async function readProgress(
          from study_notes where user_id = $1 order by created_at, id`,
       [userId]
     ),
+    db.query<HifzPassage>(
+      `select sura || ':' || aya_from || '-' || aya_to as id, sura, aya_from as "from",
+              aya_to as "to", box, last_at::float8 as last,
+              json_build_object('box', morning_box, 'last', morning_last) as morning,
+              stuck, removed, added_at::float8 as "addedAt",
+              updated_at::float8 as "updatedAt"
+         from hifz_passages where user_id = $1 order by hifz_passages.sura, aya_from, aya_to`,
+      [userId]
+    ),
   ]);
   return {
     cards: cards.rows,
     bestTimes: Object.fromEntries(times.rows.map((row) => [row.game, row.ms])),
     places: places.rows,
     notes: notes.rows.map(noteOf),
+    passages: passages.rows,
   };
 }
 

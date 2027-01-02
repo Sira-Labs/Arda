@@ -39,12 +39,15 @@ None combines practice rule by rule, feedback per letter, a teacher who listens,
 2. Units 2–4 (from his sheet) are playable, with games, in the IndoPak muṣḥaf.
 3. Juzʾ ʿAmma in IndoPak with tajwīd colours and word-by-word reciter audio.
 4. A pilot ḥalaqa uses it weekly; the automatic check is measured against the sheikh.
+5. Someone who knows part of the Qurʾān by heart opens the app each day and keeps it (F11;
+   owner, 2027-01-02).
 
 ### Non-goals
 
 - Issuing an ijāza or grading a student's recitation as final. The app never replaces the
   teacher.
-- Ḥifẓ tracking beyond what the ʿarḍ log records; translation and tafsīr.
+- Translation and tafsīr. _(Ḥifẓ tracking was listed here until 2027-01-02; the owner made it a
+  goal: F11, ADR-0028.)_
 - Hosting third-party audio or text we have no right to redistribute (ADR-0009).
 
 ## 3. Personas and roles
@@ -341,6 +344,19 @@ the sign-in page.
 ### F8 — Live lessons _(Could, ADR-0015)_ and F9 — teacher-confirmed AI flags _(Should, ADR-0016)_
 
 As described in their ADRs; only confirmed flags reach the student.
+
+### F11 — Ḥifẓ revision _(Must, first cut built, owner 2027-01-02, ADR-0028)_
+
+The student says what they know by heart, a whole juzʾ or single sūras, and gets a portion to
+revise every day. Weak places come back sooner; the portion has a ceiling in pages, so missed
+days never pile up. They recite from memory with the text hidden, show it āya by āya on tap, mark
+where they got stuck and say how it went. Today shows the day's portion. It works offline and
+without an account and follows the account to every device. The rating is the student's own and
+never stands for the sheikh's judgement. **Acceptance:** with a juzʾ known, every passage comes
+back within about two weeks at the suggested ceiling; after any number of missed days the portion
+is no larger; a passage that could not be recited is back the next day; the day's portion can be
+done in flight mode. Next: reciter audio for the portion, a daily reminder, progress over the
+whole juzʾ, single passages of a long sūra.
 
 ### F10 — Apps for iOS and Android _(Could, ADR-0019)_
 

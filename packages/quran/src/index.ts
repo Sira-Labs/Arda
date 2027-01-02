@@ -15,6 +15,13 @@ export {
   type PageLayout,
   type PageRun,
 } from './layouts';
+export {
+  juzPassages,
+  passageId,
+  passageSize,
+  passagesOf,
+  type Passage,
+} from './passages';
 export { JUZ_NAMES, JUZ_STARTS, juzOf } from './juz';
 export {
   wordKey,

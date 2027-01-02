@@ -100,6 +100,18 @@ const screens: RouteObject[] = [
         lazy: screen(() => import('@/modules/plan/StudyPlan'), 'StudyPlan'),
       },
       {
+        path: '/hifz',
+        lazy: screen(() => import('@/modules/hifz/Hifz'), 'Hifz'),
+      },
+      {
+        path: '/hifz/auswahl',
+        lazy: screen(() => import('@/modules/hifz/HifzChoice'), 'HifzChoice'),
+      },
+      {
+        path: '/hifz/:passage',
+        lazy: screen(() => import('@/modules/hifz/Recital'), 'Recital'),
+      },
+      {
         path: '/abzeichen',
         lazy: screen(() => import('@/modules/today/Badges'), 'Badges'),
       },

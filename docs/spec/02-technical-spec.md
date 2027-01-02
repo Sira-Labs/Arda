@@ -169,6 +169,12 @@ printed pages, done, deleted (a tombstone without text or place) and when it was
 changed; the later version wins. Private to the person: synced and exported only to them, it
 cascades with the account (`progress.notes`).
 
+Migration `0021_hifz_passages` adds `hifz_passages` (ḥifẓ revision, ADR-0028): per person and
+passage (sūra, first and last āya) the box, when it was last recited from memory, box and time as
+they stood before that day, the āyāt where the person got stuck, removed, and when it was marked
+and changed; the later version wins. Private to the person: synced and exported only to them, it
+cascades with the account (`progress.passages`).
+
 Next (one migration per story, each cascading on user deletion and added to the export):
 
 | Table              | Story    | Key fields                                                                                  |
