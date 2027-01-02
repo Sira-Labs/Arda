@@ -354,7 +354,7 @@ where they got stuck and say how it went. Today shows the day's portion. It work
 without an account and follows the account to every device. The rating is the student's own and
 never stands for the sheikh's judgement. **Acceptance:** with a juzʾ known, every passage comes
 back within about two weeks at the suggested ceiling; after any number of missed days the portion
-is no larger; a passage that could not be recited is back the next day; the day's portion can be
+is no larger; a passage that could not be recited is back the next day, if the ceiling has room for it; the day's portion can be
 done in flight mode. Next: reciter audio for the portion, a daily reminder, progress over the
 whole juzʾ, single passages of a long sūra.
 

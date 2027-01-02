@@ -61,13 +61,42 @@ describe('the schedule (ADR-0028)', () => {
   });
 
   it('holds the day to its pages, however many days were missed', () => {
-    for (const missed of [0, 1, 10, 200]) {
-      const { passages, pages } = portionOf(JUZ, '3', NOW + missed * DAY, ZONE);
-      expect(passages.length).toBeGreaterThan(0);
-      // The last passage may begin within the ceiling and end past it.
-      expect(sizeOf(passages)).toBeLessThan(4);
-      expect(pages).toBeLessThanOrEqual(4);
+    for (const limit of ['1', '2', '3', '5'] as const) {
+      for (const missed of [0, 1, 10, 200]) {
+        const { passages } = portionOf(JUZ, limit, NOW + missed * DAY, ZONE);
+        expect(passages.length).toBeGreaterThan(0);
+        expect(sizeOf(passages)).toBeLessThanOrEqual(Number(limit) + 1e-9);
+      }
     }
+  });
+
+  /** Four whole pages, all weak since yesterday, beside others that are due. */
+  const pages = passagesOf(2)
+    .filter((p) => passageSize(p) === 1)
+    .map((p) => memorise(p, NOW - DAY));
+  const weakPages = pages.slice(0, 4).map((p) => rate(p, 'lost', [], NOW - DAY, ZONE));
+  const isWeak = (p: Memorised) => weakPages.some((w) => w.id === p.id);
+
+  it('gives the weak no more than half of the day while anything else is due', () => {
+    const known = [...weakPages, ...pages.slice(4, 10)];
+    for (const limit of ['2', '5', '10'] as const) {
+      const { passages } = portionOf(known, limit, NOW, ZONE);
+      const weak = passages.filter(isWeak);
+      expect(weak.length).toBeGreaterThan(0);
+      // At ten pages everything fits, the weak included.
+      if (limit !== '10') expect(sizeOf(weak)).toBeLessThanOrEqual(Number(limit) / 2);
+    }
+    // Nothing else due: the day is theirs.
+    expect(portionOf(weakPages, '3', NOW, ZONE).passages).toHaveLength(3);
+  });
+
+  it('does not add a short passage’s page on top of a full one', () => {
+    const short = memorise(passagesOf(112)[0]!, NOW - DAY);
+    const full = memorise(passagesOf(78)[0]!, NOW);
+    expect(portionOf([short, full], '1', NOW, ZONE).passages).toEqual([short]);
+    // The next day the full page has moved up.
+    const after = [rate(short, 'firm', [], NOW, ZONE), full];
+    expect(portionOf(after, '1', NOW + DAY, ZONE).passages).toEqual([full]);
   });
 
   it('stays the same while it is recited, whatever the ratings', () => {
@@ -117,6 +146,14 @@ describe('the schedule (ADR-0028)', () => {
     const weak = new Set(JUZ.slice(0, 6).map((p) => p.id));
     for (const pages of ['1', '3'] as const) {
       const seen = practise(120, pages, (p) => (weak.has(p.id) ? 'lost' : 'firm'));
+      // Even when the weak never get better, no passage is left out for long.
+      for (const passage of JUZ) {
+        const days = [...(seen.get(passage.id) ?? []), 120];
+        const longest = Math.max(...days.map((d, i) => d - (days[i - 1] ?? 0)));
+        expect(longest, `${passage.id} at ${pages}`).toBeLessThanOrEqual(
+          pages === '1' ? 60 : 20
+        );
+      }
       const often = (ids: string[]) =>
         ids.reduce((sum, id) => sum + (seen.get(id)?.length ?? 0), 0) / ids.length;
       expect(seen.size).toBe(JUZ.length);

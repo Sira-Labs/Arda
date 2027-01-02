@@ -27,9 +27,10 @@ known size. If every missed day adds to the next, the pile soon frightens people
   Repeating it on the same day can lower the result but not raise it.
 - **The day has a ceiling in pages**, measured by words. The student chooses it, or the app picks
   the smallest that brings everything round in about ten days. What does not fit waits.
-  - Weak passages (box 1) come first, up to half of the day; then whatever has waited longest,
-    measured by its own interval. At least one passage that is not weak is always included, so
-    a few hard ones never push out the rest.
+  - Weak passages (box 1) come first, up to half of the day while anything else is due; then
+    whatever has waited longest, measured by its own interval. The ceiling is kept strictly. On
+    a day too short for a weak passage and the one that has waited longest (possible at one
+    page), the one that waited longer comes, so neither is pushed out for good.
   - **Missed days do not add up.** After a week away the portion is as large as ever; only the
     order changes. The page says how many days one round takes, so the cost of a small ceiling
     is plain.
