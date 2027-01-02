@@ -128,11 +128,20 @@ export interface Portion {
 /** Sizes are sums of fractions: a full page must not fail to fit by a rounding error. */
 const ROUNDING = 1e-9;
 
+/** A passage that is due, with its share of a page and how pressing it is. */
+interface Due {
+  passage: Memorised;
+  size: number;
+  weak: boolean;
+  /** Days waited over the days of its interval: 1 when it has just fallen due. */
+  urgency: number;
+}
+
 /**
- * Today's portion, never more than the day's pages: first the weak passages (box 1), up to half
- * of the day, so that they come back soon without pushing out the rest; then what has waited
- * longest, measured by its own interval; then more of the weak, if nothing else is due. What
- * does not fit waits and moves up.
+ * Today's portion, never more than the day's pages: first the most urgent passage; then the
+ * weak ones (box 1), up to half of the day while anything else is due, so that they come back
+ * soon without pushing out the rest; then the others, the most urgent first. What does not fit
+ * waits and moves up.
  */
 export function portionOf(
   known: readonly Memorised[],
@@ -144,7 +153,7 @@ export function portionOf(
   const isToday = (at: number) => at > 0 && dayKey(at, timeZone) === today;
   const limit = pagesPerDay(known, choice);
 
-  const due = known.flatMap((passage) => {
+  const due = known.flatMap((passage): Due[] => {
     // As the day began, so the portion does not change while it is recited.
     const { box, last } = isToday(passage.last) ? passage.morning : passage;
     const interval = INTERVAL_DAYS[box - 1]!;
@@ -167,31 +176,30 @@ export function portionOf(
 
   const chosen = new Set<Memorised>();
   let used = 0;
-  const fits = (size: number) => used + size <= limit + ROUNDING;
-  const take = ({ passage, size }: (typeof due)[number]) => {
+  let usedByWeak = 0;
+  const fits = ({ size }: Due) => used + size <= limit + ROUNDING;
+  const take = ({ passage, size, weak }: Due) => {
     chosen.add(passage);
     used += size;
+    if (weak) usedByWeak += size;
   };
   const weak = due.filter((d) => d.weak);
   const others = due.filter((d) => !d.weak);
-  const longest = others[0];
-  const kept = longest?.size ?? 0;
-  // The weak first, up to half of the day and never in the place of what has waited longest.
+  const [hard, other] = [weak[0], others[0]];
+  // The most urgent of all comes whatever its size (a passage is a page at most, and so is the
+  // smallest day): what waits grows more urgent, so nothing is left out for good.
+  const first = hard && (!other || hard.urgency > other.urgency) ? hard : other;
+  if (first) take(first);
+  const half = others.length > 0 ? limit / 2 : limit;
   for (const d of weak) {
-    if (used + d.size <= limit / 2 + ROUNDING && fits(d.size + kept)) take(d);
+    if (!chosen.has(d.passage) && usedByWeak + d.size <= half + ROUNDING && fits(d))
+      take(d);
   }
-  // None was small enough: the first of them comes if there is room for it beside the other,
-  // and on a day too short for both the one that waited longer does. So neither waits for ever.
-  const first = weak[0];
-  if (
-    first &&
-    used === 0 &&
-    (fits(first.size + kept) || first.urgency > (longest?.urgency ?? 0))
-  )
-    take(first);
-  for (const d of others) if (fits(d.size)) take(d);
-  // Room left and nothing else due: more of the weak.
-  for (const d of weak) if (!chosen.has(d.passage) && fits(d.size)) take(d);
+  for (const d of others) if (!chosen.has(d.passage) && fits(d)) take(d);
+  // Everything else that was due has found its place: what is left of the day is for the weak.
+  if (others.every((d) => chosen.has(d.passage))) {
+    for (const d of weak) if (!chosen.has(d.passage) && fits(d)) take(d);
+  }
   // Recited today without being asked (added later, or once more): it counts as done too.
   for (const passage of known) if (isToday(passage.last)) chosen.add(passage);
 

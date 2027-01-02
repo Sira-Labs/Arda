@@ -90,6 +90,42 @@ describe('the schedule (ADR-0028)', () => {
     expect(portionOf(weakPages, '3', NOW, ZONE).passages).toHaveLength(3);
   });
 
+  it('leaves the half to the others when one of them still waits', () => {
+    const full = passagesOf(78)[0]!;
+    const weak = (p: typeof full) =>
+      rate(memorise(p, NOW - DAY), 'lost', [], NOW - DAY, ZONE);
+    const half = passagesOf(97)[0]!;
+    // A weak page and a short weak one, a short other (longer due) and another page.
+    const known = [
+      weakPages[0]!,
+      weak(half),
+      memorise(passagesOf(112)[0]!, NOW - 3 * DAY),
+      memorise(full, NOW - 2 * DAY),
+      memorise(pages[5]!, NOW - DAY),
+    ];
+    const { passages } = portionOf(known, '2', NOW, ZONE);
+    const held = passages.filter((p) => p.id === weakPages[0]!.id || p.id === half.id);
+    expect(sizeOf(held)).toBeLessThanOrEqual(1);
+  });
+
+  it('never leaves a weak page out for good beside a short one that stays weak', () => {
+    // At one page a day only one of the two fits.
+    let known = [
+      rate(memorise(passagesOf(78)[0]!, NOW - DAY), 'lost', [], NOW - DAY, ZONE),
+      rate(memorise(passagesOf(112)[0]!, NOW - DAY), 'lost', [], NOW - DAY, ZONE),
+    ];
+    const seen = new Map<string, number>();
+    for (let day = 0; day < 20; day++) {
+      for (const passage of portionOf(known, '1', NOW + day * DAY, ZONE).open) {
+        seen.set(passage.id, (seen.get(passage.id) ?? 0) + 1);
+        known = known.map((k) =>
+          k.id === passage.id ? rate(k, 'lost', [], NOW + day * DAY, ZONE) : k
+        );
+      }
+    }
+    expect(Math.min(...known.map((p) => seen.get(p.id) ?? 0))).toBeGreaterThanOrEqual(9);
+  });
+
   it('does not add a short passage’s page on top of a full one', () => {
     const short = memorise(passagesOf(112)[0]!, NOW - DAY);
     const full = memorise(passagesOf(78)[0]!, NOW);
