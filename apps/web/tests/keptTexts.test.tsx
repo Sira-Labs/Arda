@@ -17,7 +17,7 @@ const NAS = memorise(passagesOf(114)[0]!, Date.UTC(2027, 0, 2));
 
 function device({ online = true, room = true } = {}) {
   const kept = new Map<string, Response>();
-  const state = { online, room };
+  const state = { online, room, fetched: 0 };
   const cache: PackCache = {
     match: async (url) => kept.get(url)?.clone(),
     put: async (url, response) => {
@@ -30,6 +30,7 @@ function device({ online = true, room = true } = {}) {
     index: builtIndex,
     fetch: async (url) => {
       if (!state.online) throw new TypeError('offline');
+      state.fetched += 1;
       return new Response(
         new Uint8Array(readFileSync(resolve(PACKS, url.replace('/packs/', ''))))
       );
@@ -107,6 +108,8 @@ describe('the texts for flight mode (ADR-0010)', () => {
     act(() => void window.dispatchEvent(new Event('online')));
     expect(await screen.findByText('ready')).toBeInTheDocument();
     expect(kept.size).toBe(1);
+    // Two screens asked; one download each time.
+    expect(state.fetched).toBe(2);
   });
 
   it('nor while the app itself is not kept', async () => {

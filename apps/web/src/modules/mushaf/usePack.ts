@@ -45,11 +45,24 @@ export async function packKept(
 ): Promise<boolean> {
   const first = await packOnce(entry, deps);
   if (!first.ok || first.stored || !again) return first.ok && first.stored;
-  const second = await loadPack(entry, deps).catch(() => null);
-  if (!second?.ok || !second.stored) return false;
-  loaded.get(deps)?.set(keyOf(entry), Promise.resolve(second));
-  return true;
+  // Every screen that asks at the same time waits for one and the same try.
+  let retry = retries.get(first);
+  if (!retry) {
+    retry = loadPack(entry, deps)
+      .catch((): PackResult => ({ ok: false, failure: 'offline' }))
+      .then((second) => {
+        retries.delete(first);
+        if (!second.ok || !second.stored) return false;
+        loaded.get(deps)?.set(keyOf(entry), Promise.resolve(second));
+        return true;
+      });
+    retries.set(first, retry);
+  }
+  return retry;
 }
+
+/** Running tries to keep a pack, by the unkept result they would replace. */
+const retries = new WeakMap<PackResult, Promise<boolean>>();
 
 const keyOf = (entry: PackIndexEntry) => `${entry.id}@${entry.version}`;
 
